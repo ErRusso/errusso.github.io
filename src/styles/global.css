@@ -233,6 +233,17 @@ em {
   font-weight: 650;
 }
 
+/* the language switch cross-fades the page; the menu glides to its new width */
+.bar__nav {
+  view-transition-name: menu;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--expo);
+}
+
 /* ── shared ── */
 .pill {
   display: inline-flex;
