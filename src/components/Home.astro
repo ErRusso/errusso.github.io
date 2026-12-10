@@ -21,7 +21,6 @@ const format = (d: Date, year: boolean) =>
     ...(year && { year: 'numeric' }),
     timeZone: 'UTC',
   });
-const builtLabel = format(built, true);
 const logDate = (iso: string) => format(new Date(iso), new Date(iso).getUTCFullYear() !== built.getUTCFullYear());
 
 const shapes = ['sq', 'ci', 'tr', 'ri', 'cr'];
@@ -348,7 +347,6 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
         <span>
           © {built.getUTCFullYear()} {profile.name} ({profile.handle})
         </span>
-        <span>{t.built(builtLabel)}</span>
         <a href="#top">{t.backTop}</a>
       </footer>
     </section>

@@ -49,7 +49,6 @@ const en = {
     `The best way to reach me is by email at ${mail}. You can also open an issue or follow along on ${gh}, or find me on ${ig}.`,
   igAria: 'Instagram (opens in a new tab)',
   ghAria: 'GitHub (opens in a new tab)',
-  built: (d: string) => `Built ${d} · rebuilt every Monday from GitHub`,
   backTop: 'Back to top ↑',
 };
 
@@ -93,7 +92,6 @@ const it: typeof en = {
     `Il modo migliore per contattarmi è via email a ${mail}. Puoi anche aprire una issue, seguirmi su ${gh} o trovarmi su ${ig}.`,
   igAria: 'Instagram (si apre in una nuova scheda)',
   ghAria: 'GitHub (si apre in una nuova scheda)',
-  built: (d) => `Build del ${d} · ricostruito ogni lunedì da GitHub`,
   backTop: 'Torna su ↑',
 };
 
