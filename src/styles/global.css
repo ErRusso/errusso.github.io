@@ -309,12 +309,16 @@ html.own-bar::-webkit-scrollbar {
   border-radius: 99px;
   background: var(--navy);
   box-shadow: 0 0 0 2px var(--bone);
+  /* out of sight until the pointer comes to the edge, or while it is being dragged */
+  opacity: 0;
   transition:
+    opacity 0.35s var(--expo),
     width 0.35s var(--expo),
     background-color 0.35s var(--expo);
 }
 .scroll:hover i::after,
 .scroll i.is-held::after {
+  opacity: 1;
   width: 12px;
   background: var(--orange);
   box-shadow: 0 0 0 2px var(--navy);
