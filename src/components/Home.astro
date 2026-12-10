@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getPulse } from '../lib/github';
-import { profile, stack, capabilities, contributions as contribConfig, taglineIt, type Lang } from '../config';
+import { profile, stack, capabilities, blurbs, contributions as contribConfig, type Lang } from '../config';
 import { t as copy, locale, path } from '../i18n';
 
 interface Props {
@@ -11,462 +11,268 @@ const { lang } = Astro.props;
 const t = copy[lang];
 const other: Lang = lang === 'en' ? 'it' : 'en';
 const isIt = lang === 'it';
-const capText = (c: (typeof capabilities)[number]) => (isIt ? c.it : c);
-const tagline = isIt ? taglineIt : profile.tagline;
 
 const pulse = await getPulse();
 const built = new Date(pulse.builtAt);
-const builtLabel = built.toLocaleDateString(locale[lang], {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-});
-const pad = (n: number) => String(n).padStart(2, '0');
-
-// commit stacks: one part per `unit` commits, so tall weeks still fit
-const maxWeek = Math.max(1, ...pulse.weeks);
-const unit = Math.max(1, Math.ceil(maxWeek / 14));
-const totalCommits = pulse.weeks.reduce((a, b) => a + b, 0);
-
-// language strip: 24 parts split by share (largest remainder)
-const SLOTS = 24;
-const totalLang = pulse.languages.reduce((s, l) => s + l.count, 0);
-const langSlots = (() => {
-  if (!totalLang) return [] as number[];
-  const raw = pulse.languages.map((l) => (l.count / totalLang) * SLOTS);
-  const base = raw.map(Math.floor);
-  let left = SLOTS - base.reduce((a, b) => a + b, 0);
-  raw
-    .map((r, i) => ({ i, f: r - Math.floor(r) }))
-    .sort((a, b) => b.f - a.f)
-    .forEach(({ i }) => {
-      if (left > 0) {
-        base[i]++;
-        left--;
-      }
-    });
-  return base.flatMap((n, i) => Array<number>(n).fill(i));
-})();
+const format = (d: Date, year: boolean) =>
+  d.toLocaleDateString(locale[lang], {
+    day: 'numeric',
+    month: 'short',
+    ...(year && { year: 'numeric' }),
+    timeZone: 'UTC',
+  });
+const logDate = (iso: string) => format(new Date(iso), new Date(iso).getUTCFullYear() !== built.getUTCFullYear());
 
 const shapes = ['sq', 'ci', 'tr', 'ri', 'cr'];
-const forms = capabilities.map((c) => c.form);
-const formNames = [t.forms[0], t.forms[1], ...capabilities.map((c) => capText(c).title), t.forms[2]];
-// commit ledger: show the conventional-commit type, repo and short hash (no free-text messages)
+
+// commit list: show the conventional-commit type and short hash (no free-text messages)
 const commitKind = (m: string) => {
-  const t = /^(\w+)(\([^)]*\))?!?:/.exec(m)?.[1]?.toLowerCase();
-  if (t) return t;
+  const kind = /^(\w+)(\([^)]*\))?!?:/.exec(m)?.[1]?.toLowerCase();
+  if (kind) return kind;
   if (/^merge\b/i.test(m)) return 'merge';
   if (/^release\b|^v?\d+\.\d+/i.test(m)) return 'release';
   return 'commit';
 };
 const shortSha = (url: string) => (url.split('/').pop() ?? '').slice(0, 7);
-const yr = (d: string | null) => (d ? new Date(d).getUTCFullYear() : null);
-const span = (a: string | null, b: string | null) => {
-  const x = yr(a),
-    y = yr(b);
-  return x && y ? (x === y ? `${x}` : `${x}–${y}`) : '';
-};
-const arrow =
-  '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+
+// work cards: my own repos first, then the projects I contribute to
+const cards = [
+  ...pulse.repos.map((r) => ({
+    name: r.name,
+    meta: [t.mine, r.language],
+    text: blurbs[r.name]?.[lang] ?? r.description ?? t.noDesc,
+    foot: t.readCode,
+    href: r.url,
+  })),
+  ...pulse.contributions.map((c) => {
+    const config = contribConfig.find((x) => x.repo === c.repo);
+    return {
+      name: c.name,
+      meta: [t.contributor, c.language],
+      text: config?.card[lang] ?? c.description,
+      foot: c.merged > 0 ? t.merged(c.merged) : t.readCode,
+      href: c.merged > 0 ? c.prsUrl : c.url,
+    };
+  }),
+];
+
+// each known project gets its own drawing; new ones get the loose shapes
+const drawings: Record<string, string> = { pipeduck: 'mixer', marmotta: 'targets', libgs: 'pipeline' };
+const art = (name: string) => drawings[name] ?? 'parts';
+
+// the name, letter by letter, so each one can move on its own
+let letter = 0;
+const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({ ch, i: letter++ })));
 ---
 
 <Base lang={lang} title={t.title} description={t.description}>
   <a class="skip mono" href="#main">
     {t.skip}
   </a>
-  <div class="cursor" aria-hidden="true">
-    <i></i>
-    <b></b>
-  </div>
-  <div class="progress" aria-hidden="true">
-    <i></i>
-  </div>
-  <canvas id="parts" aria-hidden="true"></canvas>
 
   <header class="bar">
-    <a href="#top" class="bar__logo" data-cursor={t.cur.top}>
+    <a href="#top" class="bar__logo">
       <i class="part part--sq" aria-hidden="true"></i>errusso
     </a>
-    <p class="bar__form mono" aria-hidden="true">
-      <span class="bar__n" id="formN">
-        00
-      </span>
-      <span id="formName">{t.formStart}</span>
-    </p>
     <nav class="bar__nav mono" aria-label={t.navLabel}>
-      <a href="#make" data-cursor={t.cur.make}>
-        {t.nav.make}
-      </a>
-      <a href="#work" data-cursor={t.cur.work}>
-        {t.nav.work}
-      </a>
-      <a href="#pulse" data-cursor={t.cur.pulse}>
-        {t.nav.pulse}
-      </a>
-      <a href="#contact" data-cursor={t.cur.hello}>
-        {t.nav.contact}
-      </a>
-      <a
-        class="bar__lang"
-        href={path[other]}
-        hreflang={other}
-        lang={other}
-        rel="alternate"
-        aria-label={t.switchLabel}
-        data-cursor={other}
-      >
-        {other.toUpperCase()}
-      </a>
+      <a href="#work">{t.nav.work}</a>
+      <a href="#pulse">{t.nav.pulse}</a>
+      <a href="#about">{t.nav.about}</a>
+      <a href="#contact">{t.nav.contact}</a>
     </nav>
+    <a
+      class="bar__lang mono"
+      href={path[other]}
+      hreflang={other}
+      rel="alternate"
+      aria-label={t.switchLabel}
+      data-lang={lang}
+    >
+      <span aria-hidden="true">EN</span>
+      <span aria-hidden="true">IT</span>
+    </a>
   </header>
 
-  <main id="main" data-lang={lang} data-forms={JSON.stringify(forms)} data-names={JSON.stringify(formNames)}>
+  <main id="main">
     <!-- ───────────── HERO ───────────── -->
-    <section class="hero" id="top" data-theme="blue">
-      <div class="hero__top mono">
-        <span class="rv">{t.heroIndex(profile.handle)}</span>
-        <span class="rv hero__langs">
-          {profile.languages.join(' · ')} · {t.onLinux}
+    <section class="hero" id="top">
+      <h1 class="name">
+        <span class="sr-only">{profile.name}</span>
+        <span class="name__art play" aria-hidden="true">
+          {nameWords.map((word) => (
+            <span class="name__word">
+              {word.map(({ ch, i }) => (
+                <span class="ch" style={`--i:${i}`}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+          ))}
         </span>
-        <span class="rv hero__live">
-          <i></i>
-          {t.updated(builtLabel)}
-        </span>
-      </div>
-      <div class="hero__stage" aria-hidden="true">
-        <canvas class="hero__art"></canvas>
-      </div>
-      <h1 class="hero__title" id="heroTitle">
-        <span class="hero__word">{profile.handle}</span>
-        <span class="sr-only">{t.heroSr}</span>
       </h1>
-      <div class="hero__bottom">
-        <div class="hero__copy">
-          <p class="hero__who mono rv">{t.heroWho(profile.name)}</p>
-          <p class="hero__lede rv">{tagline}</p>
-        </div>
-        <div class="hero__meta mono rv" aria-hidden="true">
-          <span class="legend">
-            {shapes.map((s) => (
-              <i class={`part part--${s}`}></i>
-            ))}
-          </span>
-          <span>
-            <b id="partCount">0</b> {t.partsMeta}
-          </span>
-          <span class="hero__hint hero__hint--pointer">{t.hintPointer}</span>
-          <span class="hero__hint hero__hint--touch">{t.hintTouch}</span>
-        </div>
-      </div>
-    </section>
 
-    <!-- ───────────── WHAT I MAKE (pinned) ───────────── -->
-    <section class="make" id="make" data-theme="blue" aria-labelledby="makeTitle">
-      <div class="make__pin">
-        <div class="make__head">
-          <p class="mono label">{t.makeLabel}</p>
-          <h2 class="make__title" id="makeTitle" set:html={t.makeTitle} />
-        </div>
-        <div class="make__stage" aria-hidden="true"></div>
-        <div class="make__panels">
-          {capabilities.map((c, i) => (
-            <article class="cap" data-i={i}>
-              <p class="cap__n mono">
-                {pad(i + 1)} / {pad(capabilities.length)}
-              </p>
-              <h3 class="cap__title">{capText(c).title}</h3>
-              <p class="cap__body">{capText(c).body}</p>
-              <ul class="cap__tags mono">
-                {capText(c).tags.map((tag) => (
-                  <li>{tag}</li>
-                ))}
-              </ul>
-              <canvas class="cap__art" data-form={c.form} aria-hidden="true"></canvas>
-            </article>
-          ))}
-        </div>
-        <ol class="make__rail mono" aria-hidden="true">
-          {capabilities.map((c, i) => (
-            <li>
-              <i></i>
-              <span>
-                {pad(i + 1)} {capText(c).title}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <p class="make__outro mono" aria-hidden="true">
-          {t.makeOutro}
-        </p>
+      <div class="board">
+        <article class="note note--hello" data-drag>
+          <p class="mono">{t.hello}</p>
+          <p class="note__big">
+            {t.make[0]} <em>{t.make[1]}</em>
+          </p>
+        </article>
+        <article class="note note--term" data-drag>
+          <p class="mono" aria-hidden="true">
+            ~/{profile.handle}
+          </p>
+          <dl>
+            <dt>$ whoami</dt>
+            <dd>{profile.handle}</dd>
+            <dt>$ ls languages</dt>
+            <dd>{profile.languages.join('  ')}</dd>
+            <dt>$ uname -s</dt>
+            <dd>Linux</dd>
+          </dl>
+        </article>
+        <article class="note note--study" data-drag>
+          <p class="mono">{t.nowLabel}</p>
+          <p class="note__mid">{t.now}</p>
+          <p class="note__links mono">
+            <a href="#about">{t.aboutMe} →</a>
+            <a href={`https://github.com/${profile.github}`} target="_blank" rel="noopener">
+              GitHub ↗
+            </a>
+          </p>
+        </article>
+        {['sq', 'tr', 'cr'].map((shape) => (
+          <span class={`sticker sticker--${shape}`} data-drag aria-hidden="true">
+            <i class={`part part--${shape}`} />
+          </span>
+        ))}
       </div>
+
+      <a class="seework" href="#work">
+        {t.seeWork} <span aria-hidden="true">↓</span>
+      </a>
     </section>
 
     <!-- ───────────── WORK ───────────── -->
-    <section id="work" class="work" data-theme="paper" aria-labelledby="workTitle">
-      <div class="work__head">
-        <p class="mono label rv">{t.workLabel}</p>
-        <h2 class="work__title rv" id="workTitle" set:html={t.workTitle} />
-        <p class="work__sub rv">{t.workSub}</p>
-      </div>
-
-      <ol class="work__list">
-        {pulse.repos.map((r, i) => (
-          <li class="card" data-name={r.name}>
-            <figure class="card__fig">
-              <canvas
-                class="card__art"
-                data-glyph={r.name.charAt(0).toLowerCase()}
-                data-seed={r.name}
-                aria-hidden="true"
-              ></canvas>
-              <figcaption class="mono">
-                {t.fig} {pad(i + 1)} · {r.language ?? t.code}
-              </figcaption>
-            </figure>
-            <div class="card__body">
-              <p class="card__idx mono">
-                <b>{pad(i + 1)}</b> / {pad(pulse.repos.length)}
-              </p>
-              <h3 class="card__title mk">
-                <span>{r.name}</span>
-              </h3>
-              <p class="card__desc">{r.description ?? t.noDesc}</p>
-              <dl class="facts mono">
-                <div>
-                  <dt>{t.language}</dt>
-                  <dd>{r.language ?? '—'}</dd>
-                </div>
-                <div>
-                  <dt>{t.stars}</dt>
-                  <dd>{r.stars}</dd>
-                </div>
-                <div>
-                  <dt>{t.lastPush}</dt>
-                  <dd>
-                    <time datetime={r.pushedAt} data-rel>
-                      {r.pushedAt.slice(0, 10)}
-                    </time>
-                  </dd>
-                </div>
-              </dl>
-              <a class="pill" href={r.url} target="_blank" rel="noopener" data-cursor={t.cur.open}>
-                {t.viewOn(r.name)}{' '}
-                <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                  <path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.6" />
-                </svg>
+    <section id="work" class="work" aria-labelledby="workTitle">
+      <h2 class="display" id="workTitle" set:html={t.workTitle} />
+      <ul class="panels">
+        {cards.map((c) => (
+          <li class:list={['panel', `panel--${art(c.name)}`]}>
+            <div class="panel__top">
+              <h3>{c.name}</h3>
+              <p class="panel__tag mono">{c.meta.filter(Boolean).join(' · ')}</p>
+              <a class="panel__link mono" href={c.href} target="_blank" rel="noopener">
+                {c.foot} <span aria-hidden="true">→</span>
+                <span class="sr-only">: {c.name}</span>
               </a>
+            </div>
+            <p class="panel__text">{c.text}</p>
+            <div class="art mono" aria-hidden="true">
+              {art(c.name) === 'mixer' && (
+                <div class="window mixer">
+                  {t.mixer.map((label, row) => (
+                    <div class="mixer__row">
+                      <span>{label}</span>
+                      <span class="meter">
+                        {Array.from({ length: 28 }, (_, i) => (
+                          <i
+                            style={`--i:${i};--h:${(0.3 + 0.7 * Math.abs(Math.sin(i * (0.7 + row) + row))).toFixed(2)}`}
+                          />
+                        ))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {art(c.name) === 'targets' && (
+                <ul class="window targets">
+                  {['native packages', 'standalone executable', 'structured logging', 'Zig toolchain'].map((target) => (
+                    <li>
+                      <span>{target}</span>
+                      <b>✓</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {art(c.name) === 'pipeline' && (
+                <ol class="window pipeline">
+                  {['ghostscript', 'build', 'test', 'npm', 'release'].map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              )}
+              {art(c.name) === 'parts' && (
+                <div class="window loose">
+                  {shapes.map((shape) => (
+                    <i class={`part part--${shape}`} />
+                  ))}
+                </div>
+              )}
             </div>
           </li>
         ))}
-        <li class="card card--next">
-          <figure class="card__fig">
-            <canvas class="card__art" data-tray aria-hidden="true"></canvas>
-          </figure>
-          <div class="card__body">
-            <p class="card__idx mono">
-              <b>{pad(pulse.repos.length + 1)}</b> / next
-            </p>
-            <h3 class="card__title">{t.nextPart}</h3>
-            <p class="card__desc">{t.nextDesc}</p>
-            <a
-              class="pill"
-              href={`https://github.com/${profile.github}?tab=repositories`}
-              target="_blank"
-              rel="noopener"
-              data-cursor={t.cur.open}
-            >
-              {t.allRepos}{' '}
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <path d="M4 12 12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.6" />
-              </svg>
-            </a>
-          </div>
-        </li>
-      </ol>
-
-      {pulse.contributions.length > 0 && (
-        <div class="upstream" id="upstream">
-          <div class="upstream__head">
-            <p class="mono label rv">{t.upLabel}</p>
-            <h3 class="upstream__title rv" set:html={t.upTitle} />
-            <p class="work__sub rv">{t.upSub}</p>
-          </div>
-          <ol class="upstream__list">
-            {pulse.contributions.map((c) => {
-              const loc = isIt ? contribConfig.find((x) => x.repo === c.repo)?.it : undefined;
-              return (
-                <li class="card card--up">
-                  <figure class="card__fig">
-                    <canvas
-                      class="card__art"
-                      data-glyph={c.name.charAt(0).toLowerCase()}
-                      data-seed={c.repo}
-                      aria-hidden="true"
-                    ></canvas>
-                    <figcaption class="mono">
-                      {c.owner} / {c.name}
-                    </figcaption>
-                  </figure>
-                  <div class="card__body">
-                    <p class="card__idx mono">
-                      {c.merged > 0 ? (
-                        <>
-                          <b>{c.merged}</b> {t.merged(c.merged)}
-                          {span(c.first, c.last) && <> · {span(c.first, c.last)}</>}
-                        </>
-                      ) : (
-                        <b>{t.contributor}</b>
-                      )}
-                    </p>
-                    <h4 class="card__title mk">
-                      <span>{c.name}</span>
-                    </h4>
-                    <p class="card__desc">{loc?.description ?? c.description}</p>
-                    <p class="upstream__role">
-                      <span class="mono">{t.myPart}</span>
-                      {loc?.summary ?? c.summary}
-                    </p>
-                    {c.prs.length > 0 && (
-                      <ul class="prs">
-                        {c.prs.map((pr, j) => (
-                          <li>
-                            <a href={pr.url} target="_blank" rel="noopener" data-cursor={t.cur.open}>
-                              <i class={`part part--${shapes[j % 5]}`} aria-hidden="true"></i>
-                              <span class="prs__t">{pr.title}</span>
-                              <time class="mono" datetime={pr.date} data-rel>
-                                {pr.date.slice(0, 10)}
-                              </time>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <dl class="facts mono">
-                      <div>
-                        <dt>{t.owner}</dt>
-                        <dd>{c.owner}</dd>
-                      </div>
-                      {c.language && (
-                        <div>
-                          <dt>{t.language}</dt>
-                          <dd>{c.language}</dd>
-                        </div>
-                      )}
-                      <div>
-                        <dt>{t.stars}</dt>
-                        <dd>{c.stars}</dd>
-                      </div>
-                    </dl>
-                    <a class="pill" href={c.prsUrl} target="_blank" rel="noopener" data-cursor={t.cur.open}>
-                      {t.myPrs(c.name)} <Fragment set:html={arrow} />
-                    </a>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      )}
+      </ul>
     </section>
 
     <!-- ───────────── PULSE ───────────── -->
-    <section id="pulse" class="pulse" data-theme="blue" aria-labelledby="pulseTitle">
-      <div class="pulse__head">
-        <p class="mono label rv">{t.pulseLabel}</p>
-        <h2 class="pulse__title rv" id="pulseTitle" set:html={t.pulseTitle} />
-        <p class="pulse__sub rv">{t.pulseSub}</p>
-      </div>
-
-      <div class="pulse__grid">
-        <article class="cell cell--chart rv">
-          <h3 class="mono">
-            {t.commitsHead} <span>· {t.partEq(unit)}</span>
-          </h3>
-          <div class="stacks" role="img" aria-label={t.commitsAria(totalCommits, pulse.weeks)}>
-            {pulse.weeks.map((n, w) => (
-              <div class="stacks__col">
-                <div class="stacks__parts">
-                  {Array.from({ length: Math.ceil(n / unit) }, (_, j) => (
-                    <i class={`part part--${shapes[(w * 3 + j) % 5]}`}></i>
-                  ))}
-                </div>
-                <span class="mono">{n}</span>
-              </div>
-            ))}
-          </div>
-        </article>
-
-        <article class="cell rv">
-          <h3 class="mono">{t.projects}</h3>
-          <p class="num" data-count={pulse.repos.length}>
-            {pulse.repos.length}
-          </p>
-        </article>
-
-        <article class="cell rv">
-          <h3 class="mono">{t.starsEarned}</h3>
-          <p class="num" data-count={pulse.stars}>
-            {pulse.stars}
-          </p>
-        </article>
-
-        <article class="cell cell--wide rv">
-          <h3 class="mono">{t.langsHead}</h3>
-          <div
-            class="strip"
-            role="img"
-            aria-label={
-              pulse.languages
-                .map((l) => `${l.name} ${Math.round((l.count / Math.max(1, totalLang)) * 100)}%`)
-                .join(', ') || t.noData
-            }
-          >
-            {langSlots.map((li, j) => (
-              <i class={`part part--${shapes[j % 5]} c${Math.min(li, 3)}`}></i>
-            ))}
-          </div>
-          <ul class="langs mono">
-            {pulse.languages.map((l, i) => (
+    <section id="pulse" class="pulse" aria-labelledby="pulseTitle">
+      <h2 class="display" id="pulseTitle">
+        {t.pulseTitle[0]} <em>{t.pulseTitle[1]}</em>
+      </h2>
+      <p class="pulse__sub">{t.pulseSub}</p>
+      <div class:list={['pulse__cards', { 'pulse__cards--solo': pulse.commits.length === 0 }]}>
+        {pulse.log?.length ? (
+          <ol class="log">
+            {pulse.log.map((e) => (
               <li>
-                <i class={`part part--sq c${Math.min(i, 3)}`}></i>
-                {l.name} <span>{Math.round((l.count / Math.max(1, totalLang)) * 100)}%</span>
+                <a href={e.url} target="_blank" rel="noopener">
+                  <span class:list={['log__repo', 'mono', { 'log__repo--own': e.own }]}>{e.repo}</span>
+                  <time class="mono" datetime={e.date}>
+                    {logDate(e.date)}
+                  </time>
+                  <span class="log__what" lang="en">
+                    {e.title}
+                  </span>
+                </a>
               </li>
             ))}
-          </ul>
-        </article>
-
-        <article class="cell cell--log rv">
-          <h3 class="mono">{t.logHead}</h3>
-          {pulse.commits.length > 0 ? (
-            <ul class="log">
-              {pulse.commits.map((c, i) => (
+          </ol>
+        ) : (
+          <p class="log log--quiet">
+            {pulse.log ? (
+              t.quiet
+            ) : (
+              <>
+                {t.logFailed}{' '}
+                <a href={`https://github.com/${profile.github}`} target="_blank" rel="noopener">
+                  {t.logSee} ↗
+                </a>
+              </>
+            )}
+          </p>
+        )}
+        {pulse.commits.length > 0 && (
+          <div class="commits">
+            <h3 class="mono">{t.logHead}</h3>
+            <ul>
+              {pulse.commits.map((c) => (
                 <li>
-                  <a href={c.url} target="_blank" rel="noopener" data-cursor={t.cur.open}>
-                    <span class="log__msg">
-                      <i class={`part part--${shapes[i % 5]} c1`}></i>
-                      {commitKind(c.message)} <code>{shortSha(c.url)}</code>
-                    </span>
-                    <span class="log__meta mono">
-                      {c.repo} ·{' '}
-                      <time datetime={c.date} data-rel>
-                        {c.date.slice(0, 10)}
-                      </time>
-                    </span>
+                  <a href={c.url} target="_blank" rel="noopener">
+                    <span>{commitKind(c.message)}</span>
+                    <code>{shortSha(c.url)}</code>
                   </a>
                 </li>
               ))}
             </ul>
-          ) : (
-            <p class="quiet">{t.quiet}</p>
-          )}
-        </article>
+          </div>
+        )}
       </div>
     </section>
 
     <!-- ───────────── STACK ───────────── -->
-    <section class="band" data-theme="paper" aria-labelledby="stackTitle">
-      <h2 class="mono label band__label" id="stackTitle">
+    <section class="band" aria-labelledby="stackTitle">
+      <h2 class="mono band__label" id="stackTitle">
         {t.toolbox}
       </h2>
       <ul class="sr-only">
@@ -497,15 +303,23 @@ const arrow =
     </section>
 
     <!-- ───────────── ABOUT ───────────── -->
-    <section class="about" id="about" data-theme="paper" aria-labelledby="aboutTitle">
-      <p class="mono label rv">{t.aboutLabel}</p>
-      <h2 class="about__title rv" id="aboutTitle" set:html={t.aboutTitle} />
-      <p class="about__body rv">{t.aboutBody(profile.name)}</p>
+    <section class="about" id="about" aria-labelledby="aboutTitle">
+      <h2 class="display" id="aboutTitle" set:html={t.aboutHead} />
+      <p class="about__intro" set:html={t.aboutTitle(profile.name)} />
+      <h3 class="about__make mono">{t.makeLabel}</h3>
+      <ul class="about__list">
+        {capabilities.map((c) => (
+          <li class="note" data-drag>
+            <h4>{isIt ? c.it.title : c.title}</h4>
+            <p>{isIt ? c.it.body : c.body}</p>
+          </li>
+        ))}
+      </ul>
     </section>
 
     <!-- ───────────── CONTACT ───────────── -->
-    <section id="contact" class="contact" data-theme="orange" aria-labelledby="contactTitle">
-      <p class="mono label rv">{t.contactLabel}</p>
+    <section id="contact" class="contact" aria-labelledby="contactTitle">
+      <p class="mono">{t.contactLabel}</p>
       <h2 class="sr-only" id="contactTitle">
         {t.contactH}
       </h2>
@@ -513,19 +327,19 @@ const arrow =
         class="contact__cta"
         id="cta"
         href={`mailto:${profile.email}`}
-        data-cursor={t.cur.email}
+
         aria-label={t.ctaAria(profile.email)}
       >
         {t.cta.map((l) => (
           <span class="cta__line">{l}</span>
         ))}
       </a>
-      <p class="contact__sub rv">
+      <p class="contact__sub">
         <Fragment
           set:html={t.contactSub(
-            `<a href="mailto:${profile.email}" data-cursor="${t.cur.email}">${profile.email}</a>`,
-            `<a href="https://github.com/${profile.github}" target="_blank" rel="noopener" aria-label="${t.ghAria}" data-cursor="${t.cur.github}">GitHub</a>`,
-            `<a href="https://www.instagram.com/${profile.instagram}/" target="_blank" rel="noopener" aria-label="${t.igAria}" data-cursor="${t.cur.instagram}">Instagram</a>`,
+            `<a href="mailto:${profile.email}">${profile.email}</a>`,
+            `<a href="https://github.com/${profile.github}" target="_blank" rel="noopener" aria-label="${t.ghAria}">GitHub</a>`,
+            `<a href="https://www.instagram.com/${profile.instagram}/" target="_blank" rel="noopener" aria-label="${t.igAria}">Instagram</a>`,
           )}
         />
       </p>
@@ -533,10 +347,7 @@ const arrow =
         <span>
           © {built.getUTCFullYear()} {profile.name} ({profile.handle})
         </span>
-        <span>{t.built(builtLabel)}</span>
-        <a href="#top" data-cursor={t.cur.top}>
-          {t.backTop}
-        </a>
+        <a href="#top">{t.backTop}</a>
       </footer>
     </section>
   </main>

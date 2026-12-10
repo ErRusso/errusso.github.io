@@ -13,17 +13,12 @@ export const profile = {
   email: 's.russo06@icloud.com',
   instagram: 'erru.sso',
   site: 'https://errusso.github.io',
-  tagline:
-    'I build software in many shapes: command-line tools, systems and Linux software, web interfaces and interactive pieces.',
   languages: ['C++', 'C', 'Rust', 'TypeScript'],
 };
 
 /** Site languages. English lives at `/`, Italian at `/it/`. Copy for the Italian page is in `src/i18n.ts` and the `it` fields below. */
 export const locales = ['en', 'it'] as const;
 export type Lang = (typeof locales)[number];
-
-export const taglineIt =
-  'Sviluppo software in molte forme: strumenti da riga di comando, sistemi e software per Linux, interfacce web e lavori interattivi.';
 
 /** Repos that must never appear anywhere on the site (cards, stats, activity, languages). */
 export const hidden: string[] = [
@@ -38,88 +33,78 @@ export const hidden: string[] = [
 /** Repos shown first, in this order. Anything else visible follows, newest push first. */
 export const featured: string[] = ['pipeduck'];
 
-/**
- * The pinned "what I make" sequence. `form` picks the shape the parts assemble into
- * (prompt | chip | window | flow). Keep it to four entries.
- */
+/** The "what I make" list in the About section. */
 export const capabilities = [
   {
-    form: 'prompt',
     title: 'Tools & CLIs',
     body: 'Small programs that do one job well. Command-line utilities, background services and scripts with sensible defaults, readable output and no surprises.',
-    tags: ['CLI', 'Daemons', 'Automation', 'Config'],
     it: {
       title: 'Strumenti e CLI',
       body: 'Piccoli programmi che fanno bene una cosa sola. Utilità da riga di comando, servizi in background e script con impostazioni sensate, output leggibile e nessuna sorpresa.',
-      tags: ['CLI', 'Daemon', 'Automazione', 'Configurazione'],
     },
   },
   {
-    form: 'chip',
     title: 'Systems & Linux',
     body: 'Software that sits close to the machine. C, C++ and Rust on Linux: services, desktop integrations and the plumbing other programs lean on.',
-    tags: ['C', 'C++', 'Rust', 'Linux'],
     it: {
       title: 'Sistemi e Linux',
       body: 'Software vicino alla macchina. C, C++ e Rust su Linux: servizi, integrazioni con il desktop e l’infrastruttura su cui si appoggiano gli altri programmi.',
-      tags: ['C', 'C++', 'Rust', 'Linux'],
     },
   },
   {
-    form: 'window',
     title: 'Web & interfaces',
-    body: 'Fast, accessible front-ends and static sites in TypeScript. Typed and light on dependencies, built to load quickly and read clearly. This site is one of them.',
-    tags: ['TypeScript', 'Astro', 'HTML & CSS', 'A11y'],
+    body: 'Fast, accessible front-ends and static sites in TypeScript. Typed and light on dependencies, built to load quickly and read clearly.',
     it: {
       title: 'Web e interfacce',
-      body: 'Front-end veloci e accessibili e siti statici in TypeScript. Tipizzati, con poche dipendenze, pensati per caricarsi in fretta e leggersi bene. Questo sito è uno di loro.',
-      tags: ['TypeScript', 'Astro', 'HTML e CSS', 'A11y'],
+      body: 'Front-end veloci e accessibili e siti statici in TypeScript. Tipizzati, con poche dipendenze, pensati per caricarsi in fretta e leggersi bene.',
     },
   },
   {
-    form: 'flow',
     title: 'Interactive & creative',
-    body: 'Motion, shaders and generative graphics. WebGL and canvas pieces that respond to scroll and touch, like the parts on this page.',
-    tags: ['WebGL', 'GLSL', 'Canvas', 'Motion'],
+    body: 'Motion, shaders and generative graphics. WebGL and canvas pieces that respond to scroll and touch.',
     it: {
       title: 'Interattivo e creativo',
-      body: 'Movimento, shader e grafica generativa. Opere in WebGL e canvas che rispondono allo scroll e al tocco, come le parti di questa pagina.',
-      tags: ['WebGL', 'GLSL', 'Canvas', 'Movimento'],
-    },
-  },
-] as const;
-
-/**
- * Open-source projects I contribute to (owner/repo). Description, stars, merged-PR count
- * and the latest PR titles are fetched from GitHub at build time; `summary` is my own
- * one-liner about what I contributed, and `description` is used only if GitHub is unreachable.
- */
-export const contributions = [
-  {
-    repo: 'napi-bindings/marmotta',
-    description: 'Marmotta - a Node.js native addon build tool',
-    summary:
-      'Packaging for native package managers, standalone single-file executables for every supported platform, structured logging, and managed or custom Zig toolchain selection.',
-    it: {
-      description: 'Marmotta: uno strumento di build per gli addon nativi di Node.js',
-      summary:
-        'Pacchettizzazione per i gestori di pacchetti nativi, eseguibili standalone a file singolo per ogni piattaforma supportata, logging strutturato e scelta della toolchain Zig, gestita o personalizzata.',
-    },
-  },
-  {
-    repo: 'NickNaso/libgs',
-    description: 'Ghostscript static libraries',
-    summary:
-      'The CI that builds Ghostscript, the npm packages and the release workflow, parameter support, plus tests (Vitest), linting and documentation.',
-    it: {
-      description: 'Librerie statiche di Ghostscript',
-      summary:
-        'La CI che compila Ghostscript, i pacchetti npm e il workflow di rilascio, il supporto ai parametri, più test (Vitest), linting e documentazione.',
+      body: 'Movimento, shader e grafica generativa. Opere in WebGL e canvas che rispondono allo scroll e al tocco.',
     },
   },
 ];
 
-/** Stack band. Edit freely. */
+/**
+ * Card text for my own repos, keyed by repo name. A repo without an entry shows its GitHub
+ * description, so new repos still appear on their own.
+ */
+export const blurbs: Record<string, Record<Lang, string>> = {
+  pipeduck: {
+    en: 'Automatic audio ducking for PipeWire: music steps back while someone speaks.',
+    it: 'Ducking audio automatico per PipeWire: la musica si fa da parte mentre qualcuno parla.',
+  },
+};
+
+/**
+ * Open-source projects I contribute to (owner/repo). Description, stars, merged-PR count
+ * and the latest PR titles are fetched from GitHub at build time; `card` is my own
+ * wording for what the project is and what I contributed.
+ */
+export const contributions = [
+  {
+    repo: 'napi-bindings/marmotta',
+    description: 'A Node.js native addon build tool.',
+    card: {
+      en: 'A Node.js native addon build tool. I worked on packaging, standalone executables, logging and Zig toolchains.',
+      it: 'Uno strumento di build per addon nativi di Node.js. Ho lavorato su pacchetti, eseguibili standalone, logging e toolchain Zig.',
+    },
+  },
+  {
+    repo: 'NickNaso/libgs',
+    description: 'Ghostscript static libraries.',
+    card: {
+      en: 'Ghostscript static libraries. I built the CI, the npm packages and the release workflow, plus tests and docs.',
+      it: 'Librerie statiche di Ghostscript. Ho creato la CI, i pacchetti npm e il workflow di rilascio, più test e documentazione.',
+    },
+  },
+];
+
+/** Toolbox rows. Edit freely. */
 export const stack: string[] = [
   'C++',
   'C',

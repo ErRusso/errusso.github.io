@@ -39,13 +39,13 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang={lang} data-theme="blue">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#2A33D6" />
+    <meta name="theme-color" content="#F1EEE7" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href={canonical} />
     {alternates && locales.map((l) => <link rel="alternate" hreflang={l} href={new URL(path[l], profile.site).href} />)}
@@ -77,16 +77,6 @@ const jsonLd = {
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
-    <noscript>
-      <style>
-        .js .rv {
-          opacity: 1 !important;
-        }
-        .js .mk > span {
-          transform: none !important;
-        }
-      </style>
-    </noscript>
   </head>
   <body>
     <slot />

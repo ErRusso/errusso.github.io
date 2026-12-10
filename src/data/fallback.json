@@ -4,10 +4,10 @@
       "name": "pipeduck",
       "description": "Automatic audio ducking for PipeWire with smooth return fades and microphone-triggered ducking",
       "url": "https://github.com/ErRusso/pipeduck",
-      "language": "C++",
+      "language": "Rust",
       "stars": 2,
       "pushedAt": "2026-01-01T00:00:00Z",
-      "homepage": null
+      "license": "MIT"
     }
   ]
 }
