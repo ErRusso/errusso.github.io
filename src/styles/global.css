@@ -273,6 +273,30 @@ em {
   }
 }
 
+/* ── scrollbar: a navy pill like the menu, orange when you take hold of it ── */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bone);
+}
+::-webkit-scrollbar-thumb {
+  border: 3px solid var(--bone);
+  border-radius: 99px;
+  background: var(--navy);
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--orange);
+}
+/* Firefox only lets a page choose the colours (and Chrome would drop the styles above if it saw this) */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--navy) var(--bone);
+  }
+}
+
 /* ── cursor: an arrow in the site's colours, orange over links, the cross part for things you can move ── */
 @media (hover: hover) and (pointer: fine) {
   html {
