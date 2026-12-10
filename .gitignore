@@ -1,0 +1,11 @@
+node_modules
+dist
+.astro
+.DS_Store
+
+# local tooling / agent files: never published
+.claude/
+CLAUDE.md
+AGENTS.md
+.env
+.env.*

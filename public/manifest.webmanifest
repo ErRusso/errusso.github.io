@@ -1,0 +1,13 @@
+{
+  "name": "errusso",
+  "short_name": "errusso",
+  "description": "Software in many shapes: command-line tools, systems and Linux software, web interfaces and interactive pieces.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#2A33D6",
+  "theme_color": "#2A33D6",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

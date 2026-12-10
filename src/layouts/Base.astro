@@ -1,0 +1,75 @@
+---
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/standard-italic.css';
+import '@fontsource-variable/geist-mono';
+import '../styles/global.css';
+import frauncesRoman from '@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url';
+import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
+import { profile, locales, type Lang } from '../config';
+import { ogLocale, path } from '../i18n';
+
+interface Props { title: string; description: string; lang?: Lang; alternates?: boolean }
+const { title, description, lang = 'en', alternates = true } = Astro.props;
+const canonical = new URL(Astro.url.pathname, profile.site).href;
+const ogImage = new URL('/og.png', profile.site).href;
+const ogAlt = lang === 'it'
+  ? 'errusso: un nome costruito con piccoli quadrati, cerchi, triangoli, anelli e croci su sfondo blu cobalto'
+  : 'errusso: a name built from small squares, circles, triangles, rings and crosses on a cobalt background';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: profile.handle,
+  url: profile.site,
+  description,
+  inLanguage: lang,
+  author: {
+    '@type': 'Person',
+    name: profile.name,
+    alternateName: profile.handle,
+    url: `https://github.com/${profile.github}`,
+    sameAs: [`https://github.com/${profile.github}`, `https://www.instagram.com/${profile.instagram}/`],
+  },
+};
+---
+<!doctype html>
+<html lang={lang} data-theme="blue">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2A33D6" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href={canonical} />
+    {alternates && locales.map((l) => <link rel="alternate" hreflang={l} href={new URL(path[l], profile.site).href} />)}
+    {alternates && <link rel="alternate" hreflang="x-default" href={new URL(path.en, profile.site).href} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="preload" as="font" type="font/woff2" href={frauncesRoman} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={geistMono} crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.handle} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    {alternates && locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <noscript><style>.js .rv{opacity:1!important}.js .mk>span{transform:none!important}</style></noscript>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

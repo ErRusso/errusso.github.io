@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://errusso.github.io/sitemap.xml
