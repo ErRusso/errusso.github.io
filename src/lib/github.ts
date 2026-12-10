@@ -8,7 +8,7 @@ export interface Repo {
   language: string | null;
   stars: number;
   pushedAt: string;
-  homepage: string | null;
+  license: string | null;
 }
 export interface Commit {
   repo: string;
@@ -21,6 +21,11 @@ export interface PR {
   url: string;
   date: string;
 }
+/** One merged pull request of mine, for the changelog. */
+export interface LogEntry extends PR {
+  repo: string; // short name
+  own: boolean;
+}
 export interface Contribution {
   repo: string; // owner/name
   owner: string;
@@ -31,7 +36,6 @@ export interface Contribution {
   stars: number;
   url: string;
   merged: number; // merged PRs authored by me
-  prs: PR[]; // latest few merged PRs
   first: string | null; // date of first merged PR
   last: string | null; // date of latest merged PR
   prsUrl: string;
@@ -39,15 +43,12 @@ export interface Contribution {
 export interface Pulse {
   repos: Repo[];
   contributions: Contribution[];
-  commits: Commit[];
-  weeks: number[]; // commits per week, oldest -> newest (12 weeks)
-  languages: { name: string; count: number }[];
-  stars: number;
+  commits: Commit[]; // latest few, newest first
+  log: LogEntry[]; // latest merged PRs, newest first
   builtAt: string;
-  live: boolean;
 }
 
-const WEEKS = 12;
+const LOG_SIZE = 7;
 const hiddenSet = new Set(hidden.map((h) => h.toLowerCase()));
 const isVisible = (name: string) => !hiddenSet.has(name.toLowerCase());
 
@@ -66,7 +67,7 @@ interface ApiRepo {
   language: string | null;
   stargazers_count: number;
   pushed_at: string;
-  homepage: string | null;
+  license: { spdx_id: string } | null;
   fork: boolean;
   archived: boolean;
   private: boolean;
@@ -82,6 +83,7 @@ interface ApiSearch {
     html_url: string;
     closed_at: string | null;
     created_at: string;
+    repository_url: string;
     pull_request?: { merged_at: string | null };
   }[];
 }
@@ -105,17 +107,16 @@ export async function getPulse(): Promise<Pulse> {
         language: r.language,
         stars: r.stargazers_count,
         pushedAt: r.pushed_at,
-        homepage: r.homepage || null,
+        license: r.license && r.license.spdx_id !== 'NOASSERTION' ? r.license.spdx_id : null,
       }));
     sortRepos(repos);
 
-    // Commits for the last 12 weeks — only from visible repos.
-    const since = new Date(Date.now() - WEEKS * 7 * 864e5).toISOString();
+    // Latest commits, only from visible repos.
     const commits: Commit[] = [];
     await Promise.all(
       repos.map(async (r) => {
         try {
-          const list = await gh<ApiCommit[]>(`/repos/${profile.github}/${r.name}/commits?since=${since}&per_page=100`);
+          const list = await gh<ApiCommit[]>(`/repos/${profile.github}/${r.name}/commits?per_page=3`);
           for (const c of list) {
             commits.push({
               repo: r.name,
@@ -131,11 +132,46 @@ export async function getPulse(): Promise<Pulse> {
     );
     commits.sort((a, b) => +new Date(b.date) - +new Date(a.date));
 
-    return { ...summarize(repos, commits, builtAt, true), contributions: await getContributions() };
+    const [contributions, log] = await Promise.all([getContributions(), getLog(repos)]);
+    return { repos, contributions, commits: commits.slice(0, 3), log, builtAt };
   } catch (err) {
     console.warn('[github] falling back to static data:', (err as Error).message);
     const repos = (fallback.repos as Repo[]).filter((r) => isVisible(r.name));
-    return { ...summarize(repos, [], builtAt, false), contributions: contribConfig.map((c) => staticContribution(c)) };
+    return { repos, contributions: contribConfig.map((c) => staticContribution(c)), commits: [], log: [], builtAt };
+  }
+}
+
+const searchPrs = async (query: string) => {
+  const q = encodeURIComponent(`is:pr is:merged author:${profile.github} ${query}`.trim());
+  return gh<ApiSearch>(`/search/issues?q=${q}&sort=created&order=desc&per_page=100`);
+};
+const toPr = (i: NonNullable<ApiSearch['items']>[number]): PR => ({
+  title: String(i.title).trim().slice(0, 120),
+  url: i.html_url,
+  date: i.pull_request?.merged_at ?? i.closed_at ?? i.created_at,
+});
+const newestFirst = (a: PR, b: PR) => +new Date(b.date) - +new Date(a.date);
+
+/**
+ * My latest merged PRs. Only repos the site already shows are allowed through (visible repos of
+ * mine plus the configured contributions), so hidden or unlisted repos can never leak into it.
+ */
+async function getLog(repos: Repo[]): Promise<LogEntry[]> {
+  const allowed = new Map<string, { repo: string; own: boolean }>();
+  for (const r of repos) allowed.set(`${profile.github}/${r.name}`.toLowerCase(), { repo: r.name, own: true });
+  for (const c of contribConfig) allowed.set(c.repo.toLowerCase(), { repo: c.repo.split('/')[1], own: false });
+  try {
+    const res = await searchPrs('');
+    return (res.items ?? [])
+      .flatMap((i) => {
+        const hit = allowed.get(i.repository_url.split('/repos/')[1]?.toLowerCase() ?? '');
+        return hit ? [{ ...toPr(i), ...hit }] : [];
+      })
+      .sort(newestFirst)
+      .slice(0, LOG_SIZE);
+  } catch (err) {
+    console.warn('[github] no changelog:', (err as Error).message);
+    return [];
   }
 }
 
@@ -154,7 +190,6 @@ function staticContribution(c: (typeof contribConfig)[number]): Contribution {
     stars: 0,
     url: `https://github.com/${c.repo}`,
     merged: 0,
-    prs: [],
     first: null,
     last: null,
     prsUrl: prsUrl(c.repo),
@@ -176,16 +211,9 @@ async function getContributions(): Promise<Contribution[]> {
         /* keep config fallback */
       }
       try {
-        const q = encodeURIComponent(`is:pr is:merged author:${profile.github} repo:${c.repo}`);
-        const res = await gh<ApiSearch>(`/search/issues?q=${q}&sort=created&order=desc&per_page=100`);
-        const items: PR[] = (res.items ?? []).map((i) => ({
-          title: String(i.title).trim().slice(0, 90),
-          url: i.html_url,
-          date: i.pull_request?.merged_at ?? i.closed_at ?? i.created_at,
-        }));
-        items.sort((a, b) => +new Date(b.date) - +new Date(a.date));
+        const res = await searchPrs(`repo:${c.repo}`);
+        const items = (res.items ?? []).map(toPr).sort(newestFirst);
         out.merged = res.total_count ?? items.length;
-        out.prs = items.slice(0, 4);
         out.last = items[0]?.date ?? null;
         out.first = items.at(-1)?.date ?? null;
       } catch {
@@ -202,24 +230,4 @@ function sortRepos(repos: Repo[]) {
     return i === -1 ? 999 : i;
   };
   repos.sort((a, b) => rank(a.name) - rank(b.name) || +new Date(b.pushedAt) - +new Date(a.pushedAt));
-}
-
-function summarize(repos: Repo[], commits: Commit[], builtAt: string, live: boolean): Omit<Pulse, 'contributions'> {
-  const now = Date.now();
-  const weeks = Array<number>(WEEKS).fill(0);
-  for (const c of commits) {
-    const age = Math.floor((now - +new Date(c.date)) / (7 * 864e5));
-    if (age >= 0 && age < WEEKS) weeks[WEEKS - 1 - age]++;
-  }
-  const langs = new Map<string, number>();
-  for (const r of repos) if (r.language) langs.set(r.language, (langs.get(r.language) ?? 0) + 1);
-  return {
-    repos,
-    commits: commits.slice(0, 5),
-    weeks,
-    languages: [...langs].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count),
-    stars: repos.reduce((s, r) => s + r.stars, 0),
-    builtAt,
-    live,
-  };
 }
