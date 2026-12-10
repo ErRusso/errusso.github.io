@@ -58,6 +58,34 @@ const headers: Record<string, string> = {
   ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
 };
 
+/* only the fields of the GitHub REST responses that the site reads */
+interface ApiRepo {
+  name: string;
+  description: string | null;
+  html_url: string;
+  language: string | null;
+  stargazers_count: number;
+  pushed_at: string;
+  homepage: string | null;
+  fork: boolean;
+  archived: boolean;
+  private: boolean;
+}
+interface ApiCommit {
+  html_url: string;
+  commit: { message: string; author?: { date: string }; committer?: { date: string } };
+}
+interface ApiSearch {
+  total_count?: number;
+  items?: {
+    title: string;
+    html_url: string;
+    closed_at: string | null;
+    created_at: string;
+    pull_request?: { merged_at: string | null };
+  }[];
+}
+
 async function gh<T>(path: string): Promise<T> {
   const res = await fetch(`https://api.github.com${path}`, { headers });
   if (!res.ok) throw new Error(`${path} -> ${res.status}`);
@@ -67,7 +95,7 @@ async function gh<T>(path: string): Promise<T> {
 export async function getPulse(): Promise<Pulse> {
   const builtAt = new Date().toISOString();
   try {
-    const raw = await gh<any[]>(`/users/${profile.github}/repos?per_page=100&sort=pushed&type=owner`);
+    const raw = await gh<ApiRepo[]>(`/users/${profile.github}/repos?per_page=100&sort=pushed&type=owner`);
     const repos: Repo[] = raw
       .filter((r) => !r.fork && !r.archived && !r.private && isVisible(r.name))
       .map((r) => ({
@@ -87,12 +115,12 @@ export async function getPulse(): Promise<Pulse> {
     await Promise.all(
       repos.map(async (r) => {
         try {
-          const list = await gh<any[]>(`/repos/${profile.github}/${r.name}/commits?since=${since}&per_page=100`);
+          const list = await gh<ApiCommit[]>(`/repos/${profile.github}/${r.name}/commits?since=${since}&per_page=100`);
           for (const c of list) {
             commits.push({
               repo: r.name,
               message: String(c.commit.message).split('\n')[0].slice(0, 90),
-              date: c.commit.author?.date ?? c.commit.committer?.date,
+              date: c.commit.author?.date ?? c.commit.committer?.date ?? builtAt,
               url: c.html_url,
             });
           }
@@ -139,7 +167,7 @@ async function getContributions(): Promise<Contribution[]> {
     contribConfig.map(async (c) => {
       const out = staticContribution(c);
       try {
-        const r = await gh<any>(`/repos/${c.repo}`);
+        const r = await gh<ApiRepo>(`/repos/${c.repo}`);
         out.description = c.description || r.description; // my wording wins: these repos belong to other people
         out.language = r.language;
         out.stars = r.stargazers_count;
@@ -149,8 +177,8 @@ async function getContributions(): Promise<Contribution[]> {
       }
       try {
         const q = encodeURIComponent(`is:pr is:merged author:${profile.github} repo:${c.repo}`);
-        const res = await gh<any>(`/search/issues?q=${q}&sort=created&order=desc&per_page=100`);
-        const items: PR[] = (res.items ?? []).map((i: any) => ({
+        const res = await gh<ApiSearch>(`/search/issues?q=${q}&sort=created&order=desc&per_page=100`);
+        const items: PR[] = (res.items ?? []).map((i) => ({
           title: String(i.title).trim().slice(0, 90),
           url: i.html_url,
           date: i.pull_request?.merged_at ?? i.closed_at ?? i.created_at,

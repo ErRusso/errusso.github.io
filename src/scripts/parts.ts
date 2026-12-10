@@ -180,7 +180,8 @@ const paint: Record<string, Paint> = {
         r = R * (0.1 + 0.78 * t);
       const x = cx + Math.cos(a) * r,
         y = cy + Math.sin(a) * r;
-      t === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      if (t === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
     }
     ctx.stroke();
     [

@@ -89,7 +89,7 @@ export interface PartsGL {
 }
 
 export function initParts(canvas: HTMLCanvasElement, kit: Kit): PartsGL | null {
-  let gl: WebGLRenderingContext | null = null;
+  let gl: WebGLRenderingContext | null;
   try {
     gl = canvas.getContext('webgl', {
       antialias: false,

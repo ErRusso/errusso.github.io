@@ -38,7 +38,7 @@ const play = (a: Art, ms = 1500) => {
   };
   requestAnimationFrame(step);
 };
-const mount = (c: HTMLCanvasElement, make: () => Art, ms?: number) => {
+const mount = (make: () => Art, ms?: number) => {
   const a = make();
   built.push({ a });
   play(a, ms);
@@ -48,7 +48,7 @@ const lazy = (c: HTMLCanvasElement, make: () => Art) => {
     (es) => {
       if (!es[0].isIntersecting) return;
       io.disconnect();
-      mount(c, make);
+      mount(make);
     },
     { rootMargin: '0px 0px -8% 0px' },
   );
@@ -66,7 +66,7 @@ if (pc) pc.textContent = HERO_N.toLocaleString(lang === 'it' ? 'it-IT' : 'en-US'
   .then(() => {
     if (heroCanvas) {
       root.classList.add('art');
-      mount(heroCanvas, () => assembly2D(heroCanvas, 'word', { n: HERO_N, text: word, seed: 7 }), 1800);
+      mount(() => assembly2D(heroCanvas, 'word', { n: HERO_N, text: word, seed: 7 }), 1800);
     }
     $$<HTMLCanvasElement>('.cap__art').forEach((c) =>
       lazy(c, () => assembly2D(c, c.dataset.form!, { n: 520, seed: hash(c.dataset.form!) })),
