@@ -530,6 +530,7 @@ em {
   gap: clamp(4px, 1vw, 14px);
 }
 .band__label {
+  color: var(--mute);
   padding: 0 var(--pad);
   margin-bottom: clamp(20px, 4vh, 40px);
 }
@@ -618,6 +619,9 @@ em {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+}
+.contact > .mono:first-child {
+  color: var(--mute);
 }
 .contact__cta {
   display: block;
