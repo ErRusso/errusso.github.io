@@ -60,6 +60,10 @@ const cards = [
 // each known project gets its own drawing; new ones get the loose shapes
 const drawings: Record<string, string> = { pipeduck: 'mixer', marmotta: 'targets', libgs: 'pipeline' };
 const art = (name: string) => drawings[name] ?? 'parts';
+
+// the name, letter by letter, so each one can move on its own
+let letter = 0;
+const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({ ch, i: letter++ })));
 ---
 
 <Base lang={lang} title={t.title} description={t.description}>
@@ -92,13 +96,13 @@ const art = (name: string) => drawings[name] ?? 'parts';
   <main id="main">
     <!-- ───────────── HERO ───────────── -->
     <section class="hero" id="top">
-      <h1 class="flap">
+      <h1 class="name">
         <span class="sr-only">{profile.name}</span>
-        <span class="flap__board" aria-hidden="true">
-          {profile.name.split(' ').map((word) => (
-            <span class="flap__word">
-              {[...word.toUpperCase()].map((ch) => (
-                <span class="tile" data-ch={ch}>
+        <span class="name__art play" aria-hidden="true">
+          {nameWords.map((word) => (
+            <span class="name__word">
+              {word.map(({ ch, i }) => (
+                <span class="ch" style={`--i:${i}`}>
                   {ch}
                 </span>
               ))}
@@ -136,14 +140,6 @@ const art = (name: string) => drawings[name] ?? 'parts';
               GitHub ↗
             </a>
           </p>
-        </article>
-        <article class="note note--make" data-drag>
-          <p class="mono">{t.makeLabel}</p>
-          <ul>
-            {capabilities.map((c) => (
-              <li>{isIt ? c.it.title : c.title}</li>
-            ))}
-          </ul>
         </article>
         {['sq', 'tr', 'cr'].map((shape) => (
           <span class={`sticker sticker--${shape}`} data-drag aria-hidden="true">
@@ -221,15 +217,34 @@ const art = (name: string) => drawings[name] ?? 'parts';
 
     <!-- ───────────── PULSE ───────────── -->
     <section id="pulse" class="pulse" aria-labelledby="pulseTitle">
-      <div class="pulse__side">
-        <h2 class="display" id="pulseTitle">
-          {t.pulseTitle[0]} <em>{t.pulseTitle[1]}</em>
-        </h2>
-        <p class="pulse__sub">{t.pulseSub}</p>
+      <h2 class="display" id="pulseTitle">
+        {t.pulseTitle[0]} <em>{t.pulseTitle[1]}</em>
+      </h2>
+      <p class="pulse__sub">{t.pulseSub}</p>
+      <div class:list={['pulse__cards', { 'pulse__cards--solo': pulse.commits.length === 0 }]}>
+        {pulse.log.length > 0 ? (
+          <ol class="log">
+            {pulse.log.map((e) => (
+              <li>
+                <a href={e.url} target="_blank" rel="noopener">
+                  <span class:list={['log__repo', 'mono', { 'log__repo--own': e.own }]}>{e.repo}</span>
+                  <time class="mono" datetime={e.date}>
+                    {logDate(e.date)}
+                  </time>
+                  <span class="log__what" lang="en">
+                    {e.title}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="log log--quiet">{t.quiet}</p>
+        )}
         {pulse.commits.length > 0 && (
-          <>
-            <h3 class="pulse__head mono">{t.logHead}</h3>
-            <ul class="commits">
+          <div class="commits">
+            <h3 class="mono">{t.logHead}</h3>
+            <ul>
               {pulse.commits.map((c) => (
                 <li>
                   <a href={c.url} target="_blank" rel="noopener">
@@ -239,28 +254,9 @@ const art = (name: string) => drawings[name] ?? 'parts';
                 </li>
               ))}
             </ul>
-          </>
+          </div>
         )}
       </div>
-      {pulse.log.length > 0 ? (
-        <ol class="log">
-          {pulse.log.map((e) => (
-            <li>
-              <a href={e.url} target="_blank" rel="noopener">
-                <time class="mono" datetime={e.date}>
-                  {logDate(e.date)}
-                </time>
-                <span class:list={['log__repo', 'mono', { 'log__repo--own': e.own }]}>{e.repo}</span>
-                <span class="log__what" lang="en">
-                  {e.title}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <p class="log log--quiet">{t.quiet}</p>
-      )}
     </section>
 
     <!-- ───────────── STACK ───────────── -->
@@ -297,12 +293,12 @@ const art = (name: string) => drawings[name] ?? 'parts';
 
     <!-- ───────────── ABOUT ───────────── -->
     <section class="about" id="about" aria-labelledby="aboutTitle">
-      <p class="about__label mono">{t.aboutLabel}</p>
-      <h2 class="about__title" id="aboutTitle" set:html={t.aboutTitle(profile.name)} />
-      <h3 class="about__label about__label--make mono">{t.makeLabel}</h3>
+      <h2 class="display" id="aboutTitle" set:html={t.aboutHead} />
+      <p class="about__intro" set:html={t.aboutTitle(profile.name)} />
+      <h3 class="about__make mono">{t.makeLabel}</h3>
       <ul class="about__list">
         {capabilities.map((c) => (
-          <li>
+          <li class="note" data-drag>
             <h4>{isIt ? c.it.title : c.title}</h4>
             <p>{isIt ? c.it.body : c.body}</p>
           </li>

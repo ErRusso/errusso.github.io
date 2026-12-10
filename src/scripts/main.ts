@@ -1,4 +1,4 @@
-/** Small behaviours: the name board, the draggable notes, the toolbox rows and the contact lettering. No libraries. */
+/** Small behaviours: the name, the draggable notes, the toolbox rows and the contact lettering. No libraries. */
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -20,30 +20,24 @@ function whileVisible(el: Element, frame: () => void) {
   }).observe(el);
 }
 
-/* ───────── hero: the name flips in like a departure board; click it to replay ───────── */
-const board = $('.flap__board');
-if (board && !reduce) {
-  const tiles = $$('.tile', board);
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  let run = 0;
-  const flip = () => {
-    const current = ++run;
-    tiles.forEach((tile, i) => {
-      let left = 6 + i * 2;
-      const step = () => {
-        if (current !== run) return;
-        tile.textContent = left ? letters[Math.floor(Math.random() * letters.length)] : tile.dataset.ch!;
-        tile.animate([{ transform: 'rotateX(-75deg)' }, { transform: 'none' }], 70);
-        if (left--) setTimeout(step, 75);
-      };
-      step();
-    });
-  };
-  board.addEventListener('click', flip);
-  flip();
+/* ───────── hero: the name's letters follow the cursor; click it to drop them in again ───────── */
+const heroName = $('.name__art');
+if (heroName && !reduce) {
+  heroName.addEventListener('click', () => {
+    heroName.classList.remove('play');
+    void heroName.offsetWidth; // restart the CSS animation
+    heroName.classList.add('play');
+  });
+  if (fine) {
+    const chars = $$('.name__word', heroName).flatMap((word, wi) =>
+      $$('.ch', word).map((el) => ({ el, base: wi === 0 ? 650 : 400 })),
+    );
+    // opsz stays fixed: at its largest, Fraunces draws hairline crossbars
+    reactiveType(heroName, chars, 150, "'opsz' 48, ");
+  }
 }
 
-/* ───────── hero: the notes can be moved around with a mouse ───────── */
+/* ───────── the notes can be moved around with a mouse ───────── */
 if (fine) {
   $$('[data-drag]').forEach((note) => {
     let x = 0,
@@ -126,7 +120,7 @@ function splitChars(el: HTMLElement) {
 }
 
 /** Letters near the pointer get lighter and softer, then settle back. */
-function reactiveType(host: HTMLElement, chars: { el: HTMLElement; base: number }[], reach = 240) {
+function reactiveType(host: HTMLElement, chars: { el: HTMLElement; base: number }[], reach = 240, axes = '') {
   const cur = chars.map((c) => ({ w: c.base, s: 0 }));
   let px = -1e4,
     py = -1e4;
@@ -146,7 +140,7 @@ function reactiveType(host: HTMLElement, chars: { el: HTMLElement; base: number 
       const k = Math.exp(-(dx * dx + dy * dy) / (reach * reach));
       cur[i].w += (c.base + (200 - c.base) * k - cur[i].w) * 0.14;
       cur[i].s += (100 * k - cur[i].s) * 0.14;
-      c.el.style.fontVariationSettings = `'wght' ${cur[i].w.toFixed(1)}, 'SOFT' ${cur[i].s.toFixed(1)}, 'WONK' ${k > 0.3 ? 1 : 0}`;
+      c.el.style.fontVariationSettings = `${axes}'wght' ${cur[i].w.toFixed(1)}, 'SOFT' ${cur[i].s.toFixed(1)}, 'WONK' ${k > 0.3 ? 1 : 0}`;
     });
   });
 }

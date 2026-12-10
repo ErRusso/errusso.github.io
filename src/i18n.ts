@@ -35,7 +35,7 @@ const en = {
   logHead: 'Latest commits · type / hash',
   quiet: 'A quiet few weeks: heads down on something new.',
   toolbox: '(Toolbox)',
-  aboutLabel: 'About',
+  aboutHead: 'About <em>me.</em>',
   aboutTitle: (n: string) =>
     `I’m <strong>${n}</strong>. I study Computer Science at the University of Molise, on the <em>Pesche campus</em>, and what I build is open source.`,
   makeLabel: 'What I make',
@@ -77,7 +77,7 @@ const it: typeof en = {
   logHead: 'Ultimi commit · tipo / hash',
   quiet: 'Qualche settimana tranquilla: sono al lavoro su qualcosa di nuovo.',
   toolbox: '(Strumenti)',
-  aboutLabel: 'Chi sono',
+  aboutHead: 'Chi <em>sono.</em>',
   aboutTitle: (n) =>
     `Sono <strong>${n}</strong>. Studio Informatica all’Università degli Studi del Molise, nel <em>campus di Pesche</em>, e quello che costruisco è open source.`,
   makeLabel: 'Cosa faccio',
