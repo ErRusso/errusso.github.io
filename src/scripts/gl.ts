@@ -70,9 +70,16 @@ void main(){
 }`;
 
 export interface PartsFrame {
-  a: number; b: number; mix: number;
-  offA: [number, number]; offB: [number, number];
-  t: number; mouse: [number, number, number]; kick: number; appear: number; alpha: number;
+  a: number;
+  b: number;
+  mix: number;
+  offA: [number, number];
+  offB: [number, number];
+  t: number;
+  mouse: [number, number, number];
+  kick: number;
+  appear: number;
+  alpha: number;
 }
 export interface PartsGL {
   setForm(i: number, data: Float32Array): void;
@@ -82,10 +89,17 @@ export interface PartsGL {
 }
 
 export function initParts(canvas: HTMLCanvasElement, kit: Kit): PartsGL | null {
-  let gl: WebGLRenderingContext | null = null;
+  let gl: WebGLRenderingContext | null;
   try {
-    gl = canvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
-  } catch { gl = null; }
+    gl = canvas.getContext('webgl', {
+      antialias: false,
+      alpha: true,
+      premultipliedAlpha: true,
+      powerPreference: 'high-performance',
+    });
+  } catch {
+    gl = null;
+  }
   if (!gl) return null;
   const g = gl;
   const compile = (type: number, src: string) => {
@@ -94,17 +108,24 @@ export function initParts(canvas: HTMLCanvasElement, kit: Kit): PartsGL | null {
     g.compileShader(s);
     return g.getShaderParameter(s, g.COMPILE_STATUS) ? s : null;
   };
-  const vs = compile(g.VERTEX_SHADER, VERT), fs = compile(g.FRAGMENT_SHADER, FRAG);
+  const vs = compile(g.VERTEX_SHADER, VERT),
+    fs = compile(g.FRAGMENT_SHADER, FRAG);
   if (!vs || !fs) return null;
   const prog = g.createProgram()!;
-  g.attachShader(prog, vs); g.attachShader(prog, fs); g.linkProgram(prog);
+  g.attachShader(prog, vs);
+  g.attachShader(prog, fs);
+  g.linkProgram(prog);
   if (!g.getProgramParameter(prog, g.LINK_STATUS)) return null;
   g.useProgram(prog);
 
   const loc = (n: string) => g.getAttribLocation(prog, n);
-  const lA = loc('aA'), lB = loc('aB'), lS = loc('aS'), lK = loc('aK');
+  const lA = loc('aA'),
+    lB = loc('aB'),
+    lS = loc('aS'),
+    lK = loc('aK');
   const U: Record<string, WebGLUniformLocation | null> = {};
-  for (const n of ['uRes', 'uOffA', 'uOffB', 'uMouse', 'uMix', 'uTime', 'uDpr', 'uAppear', 'uKick', 'uAlpha']) U[n] = g.getUniformLocation(prog, n);
+  for (const n of ['uRes', 'uOffA', 'uOffB', 'uMouse', 'uMix', 'uTime', 'uDpr', 'uAppear', 'uKick', 'uAlpha'])
+    U[n] = g.getUniformLocation(prog, n);
 
   const vbo = (data: Float32Array) => {
     const b = g.createBuffer()!;
@@ -113,7 +134,10 @@ export function initParts(canvas: HTMLCanvasElement, kit: Kit): PartsGL | null {
     return b;
   };
   const kind = new Float32Array(kit.n * 2);
-  for (let i = 0; i < kit.n; i++) { kind[i * 2] = kit.shape[i]; kind[i * 2 + 1] = kit.color[i]; }
+  for (let i = 0; i < kit.n; i++) {
+    kind[i * 2] = kit.shape[i];
+    kind[i * 2 + 1] = kit.color[i];
+  }
   const bind = (b: WebGLBuffer, l: number, n: number) => {
     g.bindBuffer(g.ARRAY_BUFFER, b);
     g.enableVertexAttribArray(l);
@@ -126,9 +150,11 @@ export function initParts(canvas: HTMLCanvasElement, kit: Kit): PartsGL | null {
   g.enable(g.BLEND);
   g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
 
-  let scale = 1, dpr = 1;
+  let scale = 1,
+    dpr = 1;
   const resize = () => {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
     dpr = Math.min(devicePixelRatio || 1, w < 900 ? 2 : 1.75) * scale;
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
@@ -138,7 +164,10 @@ export function initParts(canvas: HTMLCanvasElement, kit: Kit): PartsGL | null {
 
   return {
     resize,
-    setScale(s) { scale = s; resize(); },
+    setScale(s) {
+      scale = s;
+      resize();
+    },
     setForm(i, data) {
       if (forms[i]) g.deleteBuffer(forms[i]);
       forms[i] = vbo(data);
@@ -146,7 +175,8 @@ export function initParts(canvas: HTMLCanvasElement, kit: Kit): PartsGL | null {
     render(f) {
       g.clearColor(0, 0, 0, 0);
       g.clear(g.COLOR_BUFFER_BIT);
-      const A = forms[f.a], B = forms[f.b];
+      const A = forms[f.a],
+        B = forms[f.b];
       if (!A || !B || f.alpha <= 0) return;
       bind(A, lA, 3);
       bind(B, lB, 3);

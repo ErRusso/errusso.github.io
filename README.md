@@ -1,6 +1,7 @@
 # errusso.github.io
 
 > **Design rationale: "Same parts, many things."**
+>
 > 1. Concept: a single kit of ~2,000 small parts (squares, circles, triangles, rings, crosses) gets rebuilt into whatever is being made. That fits a builder whose output ranges across CLIs, systems software, web and interactive work.
 > 2. Hero: the parts start sorted in a tray, then assemble into the name. Scrolling takes the name apart and rebuilds it as a terminal prompt, a chip, a browser window and a generative spiral, and finally sorts the parts back into the tray.
 > 3. Palette: cobalt `#2A33D6`, bone `#F1EEE7`, signal orange `#FF5A1F` and navy ink `#12153A`. Sections hand the page colour to each other as you scroll.
@@ -13,6 +14,13 @@ Astro + TypeScript, GSAP/ScrollTrigger, Lenis and raw WebGL (one `gl.POINTS` dra
 - **GitHub data:** repos, stars, the commit chart and the latest commits are fetched from GitHub at build time (`src/lib/github.ts`).
   New public repos appear on the next build, each with a generated thumbnail: its initial, built from parts.
 - **Run locally:** `npm install && npm run dev`
+
+## Develop and release
+
+- Work on a branch and open a pull request into `main`; never commit to `main` directly.
+- `npm run verify` runs the code checks CI runs (format, lint, types, build).
+- `npm run lighthouse` audits `dist/` on mobile and desktop and needs Chrome or Chromium (`CHROME_PATH`). Every category must score 95 or more.
+- Merging into `main` publishes the site to GitHub Pages and creates a release. Raise `version` in `package.json` for a minor or major release.
 
 ## Languages
 
