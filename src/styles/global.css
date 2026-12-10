@@ -558,7 +558,7 @@ em {
   border-radius: 3px;
   background: var(--cobalt);
   scale: 1 var(--h);
-  animation: speak 4s ease-in-out calc(var(--i) * -0.13s) infinite;
+  animation: speak 4s ease-in-out calc(var(--i) * 8ms) infinite;
 }
 /* the voice speaks while the music steps back */
 .mixer__row + .mixer__row .meter i {
@@ -921,10 +921,14 @@ em {
   /* thumb reach, and clear of the logo */
   .bar__nav {
     top: auto;
+    right: 8px;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 8px;
+    translate: none;
+    justify-content: space-between;
   }
   .bar__nav a {
-    padding: 0 12px;
+    padding: 0 8px;
   }
   .foot {
     padding-bottom: 64px;
