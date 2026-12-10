@@ -1,11 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
+
 <Base title="Not found · Pagina non trovata · errusso" description="This page does not exist." alternates={false}>
   <main style="min-height:100svh;display:grid;place-content:center;gap:1.5rem;padding:2rem;background:var(--cobalt);color:var(--white);text-align:left">
     <p class="mono label">(404) Missing part</p>
-    <h1 style="font-size:clamp(3rem,10vw,7rem);line-height:1;margin:0">That piece <em>isn’t here.</em></h1>
-    <p style="margin:0;opacity:.85" lang="it">Questo pezzo non c’è.</p>
-    <p style="display:flex;gap:.75rem;flex-wrap:wrap"><a class="pill" href="/">Back to the tray</a><a class="pill" href="/it/" hreflang="it" lang="it">Torna al vassoio</a></p>
+    <h1 style="font-size:clamp(3rem,10vw,7rem);line-height:1;margin:0">
+      That piece <em>isn’t here.</em>
+    </h1>
+    <p style="margin:0;opacity:.85" lang="it">
+      Questo pezzo non c’è.
+    </p>
+    <p style="display:flex;gap:.75rem;flex-wrap:wrap">
+      <a class="pill" href="/">
+        Back to the tray
+      </a>
+      <a class="pill" href="/it/" hreflang="it" lang="it">
+        Torna al vassoio
+      </a>
+    </p>
   </main>
 </Base>

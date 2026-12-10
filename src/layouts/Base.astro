@@ -8,13 +8,19 @@ import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wg
 import { profile, locales, type Lang } from '../config';
 import { ogLocale, path } from '../i18n';
 
-interface Props { title: string; description: string; lang?: Lang; alternates?: boolean }
+interface Props {
+  title: string;
+  description: string;
+  lang?: Lang;
+  alternates?: boolean;
+}
 const { title, description, lang = 'en', alternates = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, profile.site).href;
 const ogImage = new URL('/og.png', profile.site).href;
-const ogAlt = lang === 'it'
-  ? 'errusso: un nome costruito con piccoli quadrati, cerchi, triangoli, anelli e croci su sfondo blu cobalto'
-  : 'errusso: a name built from small squares, circles, triangles, rings and crosses on a cobalt background';
+const ogAlt =
+  lang === 'it'
+    ? 'errusso: un nome costruito con piccoli quadrati, cerchi, triangoli, anelli e croci su sfondo blu cobalto'
+    : 'errusso: a name built from small squares, circles, triangles, rings and crosses on a cobalt background';
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
@@ -31,6 +37,7 @@ const jsonLd = {
   },
 };
 ---
+
 <!doctype html>
 <html lang={lang} data-theme="blue">
   <head>
@@ -52,7 +59,8 @@ const jsonLd = {
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={profile.handle} />
     <meta property="og:locale" content={ogLocale[lang]} />
-    {alternates && locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
+    {alternates &&
+      locales.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={ogLocale[l]} />)}
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -66,8 +74,19 @@ const jsonLd = {
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <script is:inline>document.documentElement.classList.add('js')</script>
-    <noscript><style>.js .rv{opacity:1!important}.js .mk>span{transform:none!important}</style></noscript>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <noscript>
+      <style>
+        .js .rv {
+          opacity: 1 !important;
+        }
+        .js .mk > span {
+          transform: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <slot />

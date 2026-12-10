@@ -1,6 +1,7 @@
 # errusso.github.io
 
 > **Design rationale: "Same parts, many things."**
+>
 > 1. Concept: a single kit of ~2,000 small parts (squares, circles, triangles, rings, crosses) gets rebuilt into whatever is being made. That fits a builder whose output ranges across CLIs, systems software, web and interactive work.
 > 2. Hero: the parts start sorted in a tray, then assemble into the name. Scrolling takes the name apart and rebuilds it as a terminal prompt, a chip, a browser window and a generative spiral, and finally sorts the parts back into the tray.
 > 3. Palette: cobalt `#2A33D6`, bone `#F1EEE7`, signal orange `#FF5A1F` and navy ink `#12153A`. Sections hand the page colour to each other as you scroll.

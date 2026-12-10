@@ -11,11 +11,22 @@ export const path: Record<Lang, string> = { en: '/', it: '/it/' };
 
 const en = {
   title: 'Simone Russo (errusso) · builds software of many kinds',
-  description: 'Simone Russo (errusso), Computer Science student at the University of Molise, builds software in many shapes: command-line tools, systems and Linux software, web interfaces and interactive pieces. Open source, rebuilt weekly from GitHub.',
+  description:
+    'Simone Russo (errusso), Computer Science student at the University of Molise, builds software in many shapes: command-line tools, systems and Linux software, web interfaces and interactive pieces. Open source, rebuilt weekly from GitHub.',
   skip: 'Skip to content',
   navLabel: 'Primary',
   nav: { make: 'Make', work: 'Work', pulse: 'Pulse', contact: 'Contact' },
-  cur: { top: 'top', make: 'make', work: 'work', pulse: 'pulse', hello: 'hello', open: 'open', email: 'email', github: 'github', instagram: 'instagram' },
+  cur: {
+    top: 'top',
+    make: 'make',
+    work: 'work',
+    pulse: 'pulse',
+    hello: 'hello',
+    open: 'open',
+    email: 'email',
+    github: 'github',
+    instagram: 'instagram',
+  },
   switchLabel: 'Switch language to Italian',
   formStart: 'parts',
   forms: ['parts tray', 'errusso', 'back in the tray'],
@@ -23,7 +34,8 @@ const en = {
   heroWho: (n: string) => `${n} · Computer Science student at UniMol`,
   aboutLabel: '(05) About',
   aboutTitle: 'Who <em>makes</em> them',
-  aboutBody: (n: string) => `I’m ${n}, a Computer Science student at the University of Molise (UniMol), on the Pesche campus in Molise, Italy. I build software in many shapes, and the projects on this page are open source on GitHub.`,
+  aboutBody: (n: string) =>
+    `I’m ${n}, a Computer Science student at the University of Molise (UniMol), on the Pesche campus in Molise, Italy. I build software in many shapes, and the projects on this page are open source on GitHub.`,
   onLinux: 'on Linux',
   updated: (d: string) => `Updated ${d}`,
   heroSr: ': builds command-line tools, systems and Linux software, web interfaces and interactive work.',
@@ -35,7 +47,8 @@ const en = {
   makeOutro: '…and back in the tray. Here is what they have built so far ↓',
   workLabel: '(02) On the bench',
   workTitle: 'Things I’ve <em>made</em>',
-  workSub: 'My own projects and the ones I contribute to, pulled from GitHub. Each one gets its own figure: its initial, built from the same kit of parts.',
+  workSub:
+    'My own projects and the ones I contribute to, pulled from GitHub. Each one gets its own figure: its initial, built from the same kit of parts.',
   fig: 'Fig.',
   code: 'Code',
   language: 'Language',
@@ -48,7 +61,8 @@ const en = {
   allRepos: 'All repositories',
   upLabel: '(02·b) Upstream',
   upTitle: 'Contributed <em>to</em>',
-  upSub: 'Open-source projects I’ve shipped merged pull requests to. Counts and titles are read from GitHub every Monday.',
+  upSub:
+    'Open-source projects I’ve shipped merged pull requests to. Counts and titles are read from GitHub every Monday.',
   merged: (n: number) => `merged PR${n === 1 ? '' : 's'}`,
   contributor: 'Contributor',
   myPart: 'My part',
@@ -59,7 +73,8 @@ const en = {
   pulseSub: 'Read from GitHub at build time and rebuilt every Monday. Nothing here is typed by hand.',
   commitsHead: 'Commits · last 12 weeks',
   partEq: (u: number) => `1 part = ${u} commit${u > 1 ? 's' : ''}`,
-  commitsAria: (t: number, w: number[]) => `${t} commits over the last 12 weeks. Per week, oldest first: ${w.join(', ')}`,
+  commitsAria: (t: number, w: number[]) =>
+    `${t} commits over the last 12 weeks. Per week, oldest first: ${w.join(', ')}`,
   projects: 'Public projects',
   starsEarned: 'Stars earned',
   langsHead: 'Languages · by repository',
@@ -71,7 +86,8 @@ const en = {
   contactH: 'Contact',
   cta: ['Got something', 'to build?'],
   ctaAria: (e: string) => `Got something to build? Email ${e}`,
-  contactSub: (mail: string, gh: string, ig: string) => `The best way to reach me is by email at ${mail}. You can also open an issue or follow along on ${gh}, or find me on ${ig}.`,
+  contactSub: (mail: string, gh: string, ig: string) =>
+    `The best way to reach me is by email at ${mail}. You can also open an issue or follow along on ${gh}, or find me on ${ig}.`,
   igAria: 'Instagram (opens in a new tab)',
   ghAria: 'GitHub (opens in a new tab)',
   built: (d: string) => `Built ${d} · rebuilt every Monday from GitHub`,
@@ -80,11 +96,22 @@ const en = {
 
 const it: typeof en = {
   title: 'Simone Russo (errusso) · sviluppa software di ogni genere',
-  description: 'Simone Russo (errusso), studente di Informatica all’Università degli Studi del Molise, sviluppa software in molte forme: strumenti da riga di comando, sistemi e software per Linux, interfacce web e lavori interattivi. Open source, ricostruito ogni settimana da GitHub.',
+  description:
+    'Simone Russo (errusso), studente di Informatica all’Università degli Studi del Molise, sviluppa software in molte forme: strumenti da riga di comando, sistemi e software per Linux, interfacce web e lavori interattivi. Open source, ricostruito ogni settimana da GitHub.',
   skip: 'Vai al contenuto',
   navLabel: 'Principale',
   nav: { make: 'Servizi', work: 'Lavori', pulse: 'Attività', contact: 'Contatti' },
-  cur: { top: 'su', make: 'cosa', work: 'lavori', pulse: 'attività', hello: 'ciao', open: 'apri', email: 'email', github: 'github', instagram: 'instagram' },
+  cur: {
+    top: 'su',
+    make: 'cosa',
+    work: 'lavori',
+    pulse: 'attività',
+    hello: 'ciao',
+    open: 'apri',
+    email: 'email',
+    github: 'github',
+    instagram: 'instagram',
+  },
   switchLabel: 'Cambia lingua in inglese',
   formStart: 'parti',
   forms: ['vassoio delle parti', 'errusso', 'di nuovo nel vassoio'],
@@ -92,10 +119,12 @@ const it: typeof en = {
   heroWho: (n) => `${n} · Studente di Informatica a UniMol`,
   aboutLabel: '(05) Chi sono',
   aboutTitle: 'Chi le <em>costruisce</em>',
-  aboutBody: (n) => `Sono ${n}, studente di Informatica all’Università degli Studi del Molise (UniMol), nel campus di Pesche, in Molise, Italia. Sviluppo software in molte forme, e i progetti in questa pagina sono open source su GitHub.`,
+  aboutBody: (n) =>
+    `Sono ${n}, studente di Informatica all’Università degli Studi del Molise (UniMol), nel campus di Pesche, in Molise, Italia. Sviluppo software in molte forme, e i progetti in questa pagina sono open source su GitHub.`,
   onLinux: 'su Linux',
   updated: (d) => `Aggiornato il ${d}`,
-  heroSr: ': sviluppa strumenti da riga di comando, software di sistema e per Linux, interfacce web e lavori interattivi.',
+  heroSr:
+    ': sviluppa strumenti da riga di comando, software di sistema e per Linux, interfacce web e lavori interattivi.',
   partsMeta: 'parti · 5 forme · 1 kit',
   hintPointer: 'Muovi il mouse per giocare · clicca per scuotere · scorri per ricostruire',
   hintTouch: 'Tocca per scuotere · scorri per ricostruire',
@@ -104,7 +133,8 @@ const it: typeof en = {
   makeOutro: '…e di nuovo nel vassoio. Ecco cosa hanno costruito finora ↓',
   workLabel: '(02) Sul banco di lavoro',
   workTitle: 'Cose che ho <em>creato</em>',
-  workSub: 'I miei progetti e quelli a cui contribuisco, letti da GitHub. Ognuno ha la sua figura: la sua iniziale, costruita con lo stesso kit di parti.',
+  workSub:
+    'I miei progetti e quelli a cui contribuisco, letti da GitHub. Ognuno ha la sua figura: la sua iniziale, costruita con lo stesso kit di parti.',
   fig: 'Fig.',
   code: 'Codice',
   language: 'Linguaggio',
@@ -117,7 +147,8 @@ const it: typeof en = {
   allRepos: 'Tutti i repository',
   upLabel: '(02·b) Upstream',
   upTitle: 'Ho contribuito <em>a</em>',
-  upSub: 'Progetti open source in cui sono state accettate le mie pull request. Numeri e titoli vengono letti da GitHub ogni lunedì.',
+  upSub:
+    'Progetti open source in cui sono state accettate le mie pull request. Numeri e titoli vengono letti da GitHub ogni lunedì.',
   merged: (n) => (n === 1 ? 'PR accettata' : 'PR accettate'),
   contributor: 'Contributore',
   myPart: 'Il mio contributo',
@@ -140,7 +171,8 @@ const it: typeof en = {
   contactH: 'Contatti',
   cta: ['Hai qualcosa', 'da costruire?'],
   ctaAria: (e) => `Hai qualcosa da costruire? Scrivimi a ${e}`,
-  contactSub: (mail, gh, ig) => `Il modo migliore per contattarmi è via email a ${mail}. Puoi anche aprire una issue, seguirmi su ${gh} o trovarmi su ${ig}.`,
+  contactSub: (mail, gh, ig) =>
+    `Il modo migliore per contattarmi è via email a ${mail}. Puoi anche aprire una issue, seguirmi su ${gh} o trovarmi su ${ig}.`,
   igAria: 'Instagram (si apre in una nuova scheda)',
   ghAria: 'GitHub (si apre in una nuova scheda)',
   built: (d) => `Build del ${d} · ricostruito ogni lunedì da GitHub`,
