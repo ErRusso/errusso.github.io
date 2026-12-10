@@ -82,10 +82,27 @@ const cards = [
     <!-- ───────────── HERO ───────────── -->
     <section class="hero" id="top">
       <h1 class="hero__title">
-        {t.heroHi} <strong>{profile.name}</strong>.<br />
-        {t.heroMake}
-        <br />
-        <em>{t.heroAlso}</em>
+        <span class="hero__line">{t.heroHi}</span>{' '}
+        <span class="hero__line">
+          <strong class="hero__name">
+            <span class="sr-only">{profile.name}</span>
+            <span aria-hidden="true">
+              {profile.name.split(' ').map((word, w) => (
+                <Fragment>
+                  {w > 0 && ' '}
+                  <span class="hero__word">
+                    {[...word].map((ch, i) => (
+                      <span class="ch" style={`--i:${w * profile.name.indexOf(' ') + w + i}`}>
+                        {ch}
+                      </span>
+                    ))}
+                  </span>
+                </Fragment>
+              ))}
+            </span>
+          </strong>
+        </span>{' '}
+        <span class="hero__line">{t.heroMake}</span> <em class="hero__line">{t.heroAlso}</em>
       </h1>
       <ul class="hero__facts mono">
         <li>{t.heroOnline(profile.handle)}</li>
