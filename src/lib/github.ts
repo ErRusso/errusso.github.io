@@ -43,7 +43,7 @@ export interface Pulse {
   repos: Repo[];
   contributions: Contribution[];
   commits: Commit[]; // latest few, newest first
-  log: LogEntry[]; // latest merged PRs, newest first
+  log: LogEntry[] | null; // latest merged PRs, newest first; null when GitHub couldn't be read
   builtAt: string;
 }
 
@@ -137,7 +137,7 @@ export async function getPulse(): Promise<Pulse> {
   } catch (err) {
     console.warn('[github] falling back to static data:', (err as Error).message);
     const repos = (fallback.repos as Repo[]).filter((r) => isVisible(r.name));
-    return { repos, contributions: contribConfig.map((c) => staticContribution(c)), commits: [], log: [], builtAt };
+    return { repos, contributions: contribConfig.map((c) => staticContribution(c)), commits: [], log: null, builtAt };
   }
 }
 
@@ -156,7 +156,7 @@ const newestFirst = (a: PR, b: PR) => +new Date(b.date) - +new Date(a.date);
  * My latest merged PRs. Only repos the site already shows are allowed through (visible repos of
  * mine plus the configured contributions), so hidden or unlisted repos can never leak into it.
  */
-async function getLog(repos: Repo[]): Promise<LogEntry[]> {
+async function getLog(repos: Repo[]): Promise<LogEntry[] | null> {
   const allowed = new Map<string, { repo: string; own: boolean }>();
   for (const r of repos) allowed.set(`${profile.github}/${r.name}`.toLowerCase(), { repo: r.name, own: true });
   for (const c of contribConfig) allowed.set(c.repo.toLowerCase(), { repo: c.repo.split('/')[1], own: false });
@@ -177,7 +177,7 @@ async function getLog(repos: Repo[]): Promise<LogEntry[]> {
       .slice(0, LOG_SIZE);
   } catch (err) {
     console.warn('[github] no changelog:', (err as Error).message);
-    return [];
+    return null;
   }
 }
 

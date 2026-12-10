@@ -222,7 +222,7 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
       </h2>
       <p class="pulse__sub">{t.pulseSub}</p>
       <div class:list={['pulse__cards', { 'pulse__cards--solo': pulse.commits.length === 0 }]}>
-        {pulse.log.length > 0 ? (
+        {pulse.log?.length ? (
           <ol class="log">
             {pulse.log.map((e) => (
               <li>
@@ -239,7 +239,18 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
             ))}
           </ol>
         ) : (
-          <p class="log log--quiet">{t.quiet}</p>
+          <p class="log log--quiet">
+            {pulse.log ? (
+              t.quiet
+            ) : (
+              <>
+                {t.logFailed}{' '}
+                <a href={`https://github.com/${profile.github}`} target="_blank" rel="noopener">
+                  {t.logSee} ↗
+                </a>
+              </>
+            )}
+          </p>
         )}
         {pulse.commits.length > 0 && (
           <div class="commits">
