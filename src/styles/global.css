@@ -273,28 +273,51 @@ em {
   }
 }
 
-/* ── scrollbar: a navy pill like the menu, orange when you take hold of it ── */
-::-webkit-scrollbar {
-  width: 14px;
-  height: 14px;
+/* ── scrollbar: for mouse users main.ts swaps the browser's one for a pill that glides ── */
+html {
+  scrollbar-color: var(--navy) var(--bone);
 }
-::-webkit-scrollbar-track {
-  background: var(--bone);
+html.own-bar {
+  scrollbar-width: none;
 }
-::-webkit-scrollbar-thumb {
-  border: 3px solid var(--bone);
+html.own-bar::-webkit-scrollbar {
+  display: none;
+}
+.scroll {
+  position: fixed;
+  top: 6px;
+  right: 0;
+  bottom: 6px;
+  z-index: 150;
+  width: 18px;
+}
+.scroll i {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  touch-action: none;
+}
+/* the visible pill; the area around it is easier to grab */
+.scroll i::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 4px;
+  bottom: 0;
+  width: 8px;
   border-radius: 99px;
   background: var(--navy);
+  box-shadow: 0 0 0 2px var(--bone);
+  transition:
+    width 0.35s var(--expo),
+    background-color 0.35s var(--expo);
 }
-::-webkit-scrollbar-thumb:hover,
-::-webkit-scrollbar-thumb:active {
+.scroll:hover i::after,
+.scroll i.is-held::after {
+  width: 12px;
   background: var(--orange);
-}
-/* Firefox only lets a page choose the colours (and Chrome would drop the styles above if it saw this) */
-@supports not selector(::-webkit-scrollbar) {
-  html {
-    scrollbar-color: var(--navy) var(--bone);
-  }
+  box-shadow: 0 0 0 2px var(--navy);
 }
 
 /* ── cursor: an arrow in the site's colours, orange over links, the cross part for things you can move ── */
@@ -1111,7 +1134,8 @@ em {
   .window,
   .seework,
   .bar__nav::before,
-  .bar__lang::before {
+  .bar__lang::before,
+  .scroll i::after {
     transition: none;
   }
 }

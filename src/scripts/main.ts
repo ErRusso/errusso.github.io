@@ -1,4 +1,4 @@
-/** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows, the contact lettering and the language switch. No libraries. */
+/** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows, the contact lettering, the scrollbar and the language switch. No libraries. */
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -177,6 +177,70 @@ function reactiveType(host: HTMLElement, chars: { el: HTMLElement; base: number 
       cur[i].s += (100 * k - cur[i].s) * 0.14;
       c.el.style.fontVariationSettings = `${axes}'wght' ${cur[i].w.toFixed(1)}, 'SOFT' ${cur[i].s.toFixed(1)}, 'WONK' ${k > 0.3 ? 1 : 0}`;
     });
+  });
+}
+
+/* ───────── scrollbar: a pill that glides after the page, and can be dragged ───────── */
+if (fine && !matchMedia('(forced-colors: active)').matches) {
+  const root = document.documentElement;
+  const track = document.createElement('div');
+  track.className = 'scroll';
+  track.setAttribute('aria-hidden', 'true'); // wheel and keyboard still scroll the page itself
+  const thumb = track.appendChild(document.createElement('i'));
+  document.body.append(track);
+  root.classList.add('own-bar');
+
+  let at = 0, // where the pill is drawn
+    to = 0, // where the page says it should be
+    frame = 0,
+    held = false;
+  const room = () => root.scrollHeight - innerHeight;
+  const travel = () => track.clientHeight - thumb.offsetHeight;
+  const draw = () => {
+    at += (to - at) * (reduce || held ? 1 : 0.16);
+    if (Math.abs(to - at) < 0.3) at = to;
+    thumb.style.transform = `translateY(${at.toFixed(1)}px)`;
+    frame = at === to ? 0 : requestAnimationFrame(draw);
+  };
+  const follow = () => {
+    to = room() > 0 ? clamp(scrollY / room()) * travel() : 0;
+    frame ||= requestAnimationFrame(draw);
+  };
+  const measure = () => {
+    track.hidden = room() <= 0;
+    thumb.style.height = `${Math.max(48, (track.clientHeight * innerHeight) / root.scrollHeight)}px`;
+    follow();
+  };
+  addEventListener('scroll', follow, { passive: true });
+  addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(document.body);
+
+  const jump = (y: number, behavior: ScrollBehavior) => scrollTo({ top: clamp(y / travel()) * room(), behavior });
+  thumb.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const grip = e.clientY - thumb.getBoundingClientRect().top + track.getBoundingClientRect().top;
+    const move = (m: PointerEvent) => jump(m.clientY - grip, 'instant');
+    held = true;
+    thumb.classList.add('is-held');
+    thumb.setPointerCapture(e.pointerId);
+    thumb.addEventListener('pointermove', move);
+    thumb.addEventListener(
+      'lostpointercapture',
+      () => {
+        held = false;
+        thumb.classList.remove('is-held');
+        thumb.removeEventListener('pointermove', move);
+      },
+      { once: true },
+    );
+  });
+  // a press on the empty track glides there
+  track.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    jump(e.clientY - track.getBoundingClientRect().top - thumb.offsetHeight / 2, reduce ? 'instant' : 'smooth');
   });
 }
 
