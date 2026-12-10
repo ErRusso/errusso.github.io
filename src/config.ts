@@ -13,17 +13,12 @@ export const profile = {
   email: 's.russo06@icloud.com',
   instagram: 'erru.sso',
   site: 'https://errusso.github.io',
-  tagline:
-    'I build command-line tools, systems and Linux software, web interfaces and interactive pieces, in C++, C, Rust and TypeScript.',
   languages: ['C++', 'C', 'Rust', 'TypeScript'],
 };
 
 /** Site languages. English lives at `/`, Italian at `/it/`. Copy for the Italian page is in `src/i18n.ts` and the `it` fields below. */
 export const locales = ['en', 'it'] as const;
 export type Lang = (typeof locales)[number];
-
-export const taglineIt =
-  'Sviluppo strumenti da riga di comando, sistemi e software per Linux, interfacce web e lavori interattivi, in C++, C, Rust e TypeScript.';
 
 /** Repos that must never appear anywhere on the site (cards, stats, activity, languages). */
 export const hidden: string[] = [
@@ -37,11 +32,6 @@ export const hidden: string[] = [
 
 /** Repos shown first, in this order. Anything else visible follows, newest push first. */
 export const featured: string[] = ['pipeduck'];
-
-export interface CaseStudy {
-  en: { lead: string; points: [string, string][] };
-  it: { lead: string; points: [string, string][] };
-}
 
 /** The "what I make" list in the About section. */
 export const capabilities = [
@@ -80,70 +70,36 @@ export const capabilities = [
 ];
 
 /**
- * Longer write-ups for my own projects, keyed by repo name. A repo listed here gets a full
- * case study in the work section; any other visible repo shows up as a one-line row.
+ * Card text for my own repos, keyed by repo name. A repo without an entry shows its GitHub
+ * description, so new repos still appear on their own.
  */
-export const caseStudies: Record<string, CaseStudy> = {
+export const blurbs: Record<string, Record<Lang, string>> = {
   pipeduck: {
-    en: {
-      lead: 'Automatic audio ducking for PipeWire, for remote calls, your own microphone, or both.',
-      points: [
-        ['Fades, never jumps', 'Configurable fade-down and fade-back times, with smoothstep ramps both ways.'],
-        ['Safe by design', 'Streams are restored by verified identity. Your default output is never overwritten.'],
-        [
-          'A real desktop app',
-          'libadwaita settings window with live meters, tray icon, profiles and a never-duck list.',
-        ],
-        ['Rewritten for 2.0', 'Started in C++, now Rust, with Arch and Debian packaging.'],
-      ],
-    },
-    it: {
-      lead: 'Ducking audio automatico per PipeWire, per le chiamate, per il tuo microfono o per entrambi.',
-      points: [
-        [
-          'Sfuma, senza scatti',
-          'Tempi di abbassamento e di ritorno configurabili, con rampe smoothstep in entrambe le direzioni.',
-        ],
-        [
-          'Sicuro per scelta',
-          'Gli stream vengono ripristinati per identità verificata. L’uscita predefinita non viene mai sovrascritta.',
-        ],
-        [
-          'Una vera app desktop',
-          'Finestra di impostazioni libadwaita con indicatori in tempo reale, icona nel tray, profili e lista di esclusioni.',
-        ],
-        ['Riscritto per la 2.0', 'Nato in C++, ora in Rust, con pacchetti per Arch e Debian.'],
-      ],
-    },
+    en: 'Automatic audio ducking for PipeWire: music steps back while someone speaks.',
+    it: 'Ducking audio automatico per PipeWire: la musica si fa da parte mentre qualcuno parla.',
   },
 };
 
 /**
  * Open-source projects I contribute to (owner/repo). Description, stars, merged-PR count
- * and the latest PR titles are fetched from GitHub at build time; `summary` is my own
- * one-liner about what I contributed, and `description` is used only if GitHub is unreachable.
+ * and the latest PR titles are fetched from GitHub at build time; `card` is my own
+ * wording for what the project is and what I contributed.
  */
 export const contributions = [
   {
     repo: 'napi-bindings/marmotta',
     description: 'A Node.js native addon build tool.',
-    summary:
-      'packaging for native package managers, standalone single-file executables for every supported platform, structured logging, and managed or custom Zig toolchain selection.',
-    it: {
-      description: 'Uno strumento di build per gli addon nativi di Node.js.',
-      summary:
-        'pacchettizzazione per i gestori di pacchetti nativi, eseguibili standalone a file singolo per ogni piattaforma supportata, logging strutturato e scelta della toolchain Zig, gestita o personalizzata.',
+    card: {
+      en: 'A Node.js native addon build tool. I worked on packaging, standalone executables, logging and Zig toolchains.',
+      it: 'Uno strumento di build per addon nativi di Node.js. Ho lavorato su pacchetti, eseguibili standalone, logging e toolchain Zig.',
     },
   },
   {
     repo: 'NickNaso/libgs',
     description: 'Ghostscript static libraries.',
-    summary:
-      'the CI that builds Ghostscript, the npm packages and the release workflow, parameter support, plus tests (Vitest), linting and documentation.',
-    it: {
-      description: 'Librerie statiche di Ghostscript.',
-      summary:
-        'la CI che compila Ghostscript, i pacchetti npm e il workflow di rilascio, il supporto ai parametri, più test (Vitest), linting e documentazione.',
+    card: {
+      en: 'Ghostscript static libraries. I built the CI, the npm packages and the release workflow, plus tests and docs.',
+      it: 'Librerie statiche di Ghostscript. Ho creato la CI, i pacchetti npm e il workflow di rilascio, più test e documentazione.',
     },
   },
 ];

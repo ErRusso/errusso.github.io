@@ -31,7 +31,6 @@ export interface Contribution {
   owner: string;
   name: string;
   description: string | null;
-  summary: string;
   language: string | null;
   stars: number;
   url: string;
@@ -49,6 +48,7 @@ export interface Pulse {
 }
 
 const LOG_SIZE = 7;
+const LOG_PER_REPO = 2; // so one busy project can't fill the changelog
 const hiddenSet = new Set(hidden.map((h) => h.toLowerCase()));
 const isVisible = (name: string) => !hiddenSet.has(name.toLowerCase());
 
@@ -162,12 +162,18 @@ async function getLog(repos: Repo[]): Promise<LogEntry[]> {
   for (const c of contribConfig) allowed.set(c.repo.toLowerCase(), { repo: c.repo.split('/')[1], own: false });
   try {
     const res = await searchPrs('');
+    const seen = new Map<string, number>();
     return (res.items ?? [])
       .flatMap((i) => {
         const hit = allowed.get(i.repository_url.split('/repos/')[1]?.toLowerCase() ?? '');
         return hit ? [{ ...toPr(i), ...hit }] : [];
       })
       .sort(newestFirst)
+      .filter((e) => {
+        const n = (seen.get(e.repo) ?? 0) + 1;
+        seen.set(e.repo, n);
+        return n <= LOG_PER_REPO;
+      })
       .slice(0, LOG_SIZE);
   } catch (err) {
     console.warn('[github] no changelog:', (err as Error).message);
@@ -185,7 +191,6 @@ function staticContribution(c: (typeof contribConfig)[number]): Contribution {
     owner,
     name,
     description: c.description,
-    summary: c.summary,
     language: null,
     stars: 0,
     url: `https://github.com/${c.repo}`,

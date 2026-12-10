@@ -2,7 +2,7 @@
 
 Static Astro + TypeScript with plain CSS and one small script. No runtime framework or animation library; fonts are self-hosted variable fonts.
 
-- **Edit what shows:** `src/config.ts` controls the name, email, Instagram handle, tagline, "what I make" list, project case studies, hidden repos, featured order and toolbox.
+- **Edit what shows:** `src/config.ts` controls the name, email, Instagram handle, "what I make" list, project card text, hidden repos, featured order and toolbox.
 - **GitHub data:** repos, upstream contributions, merged pull requests and the latest commits are fetched at build time (`src/lib/github.ts`). New public repos appear on the next build.
 - **Run locally:** `npm install && npm run dev`
 
@@ -15,4 +15,4 @@ Static Astro + TypeScript with plain CSS and one small script. No runtime framew
 
 ## Languages
 
-English lives at `/` and Italian at `/it/` (static pages from the same `src/components/Home.astro`). UI copy for both is in `src/i18n.ts`; the Italian text of the capabilities, case studies and upstream contributions is in the `it` fields of `src/config.ts`. Repo descriptions pulled from GitHub stay as written on GitHub. The About statement, the hero headline and the contact copy are in `i18n.ts`; the real name feeds the JSON-LD Person (with GitHub and Instagram in `sameAs`). To add a language, extend `locales` in `config.ts`, add its copy to `i18n.ts` and a page under `src/pages/<lang>/`.
+English lives at `/` and Italian at `/it/` (static pages from the same `src/components/Home.astro`). UI copy for both is in `src/i18n.ts`; the Italian text of the capabilities, project cards and upstream contributions is in the `it` fields of `src/config.ts`. Repo descriptions pulled from GitHub stay as written on GitHub. The About statement, the hero lines and the contact copy are in `i18n.ts`; the real name feeds the JSON-LD Person (with GitHub and Instagram in `sameAs`). To add a language, extend `locales` in `config.ts`, add its copy to `i18n.ts` and a page under `src/pages/<lang>/`.

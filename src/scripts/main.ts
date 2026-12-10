@@ -1,4 +1,4 @@
-/** Three small behaviours: the ducking demo, the toolbox rows and the contact lettering. No libraries. */
+/** Two small behaviours: the toolbox rows and the contact lettering. No libraries. */
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -19,15 +19,6 @@ function whileVisible(el: Element, frame: () => void) {
     if (e.isIntersecting) loop();
   }).observe(el);
 }
-
-/* ───────── hero: the ducking demo ───────── */
-const duck = $('.duck');
-const button = duck && $<HTMLButtonElement>('.duck__btn', duck);
-button?.addEventListener('click', () => {
-  const on = duck!.classList.toggle('is-talking');
-  button.textContent = (on ? button.dataset.stop : button.dataset.start)!;
-  $$('.duck__state', duck!).forEach((s) => (s.textContent = (on ? s.dataset.on : s.dataset.off)!));
-});
 
 /* ───────── toolbox: rows travel with the scroll and lean into its speed ───────── */
 const band = $('.band');
