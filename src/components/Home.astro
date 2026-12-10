@@ -56,6 +56,10 @@ const cards = [
     };
   }),
 ];
+
+// each known project gets its own drawing; new ones get the loose shapes
+const drawings: Record<string, string> = { pipeduck: 'mixer', marmotta: 'targets', libgs: 'pipeline' };
+const art = (name: string) => drawings[name] ?? 'parts';
 ---
 
 <Base lang={lang} title={t.title} description={t.description}>
@@ -72,61 +76,144 @@ const cards = [
       <a href="#pulse">{t.nav.pulse}</a>
       <a href="#about">{t.nav.about}</a>
       <a href="#contact">{t.nav.contact}</a>
-      <a class="bar__lang" href={path[other]} hreflang={other} lang={other} rel="alternate" aria-label={t.switchLabel}>
-        {other.toUpperCase()}
-      </a>
     </nav>
+    <a
+      class="bar__lang mono"
+      href={path[other]}
+      hreflang={other}
+      lang={other}
+      rel="alternate"
+      aria-label={t.switchLabel}
+    >
+      {other.toUpperCase()}
+    </a>
   </header>
 
   <main id="main">
     <!-- ───────────── HERO ───────────── -->
     <section class="hero" id="top">
-      <h1 class="hero__title">
-        <span class="hero__line">{t.heroHi}</span>{' '}
-        <span class="hero__line">
-          <strong class="hero__name">
-            <span class="sr-only">{profile.name}</span>
-            <span aria-hidden="true">
-              {profile.name.split(' ').map((word, w) => (
-                <Fragment>
-                  {w > 0 && ' '}
-                  <span class="hero__word">
-                    {[...word].map((ch, i) => (
-                      <span class="ch" style={`--i:${w * profile.name.indexOf(' ') + w + i}`}>
-                        {ch}
-                      </span>
-                    ))}
-                  </span>
-                </Fragment>
+      <h1 class="flap">
+        <span class="sr-only">{profile.name}</span>
+        <span class="flap__board" aria-hidden="true">
+          {profile.name.split(' ').map((word) => (
+            <span class="flap__word">
+              {[...word.toUpperCase()].map((ch) => (
+                <span class="tile" data-ch={ch}>
+                  {ch}
+                </span>
               ))}
             </span>
-          </strong>
-        </span>{' '}
-        <span class="hero__line">{t.heroMake}</span> <em class="hero__line">{t.heroAlso}</em>
+          ))}
+        </span>
       </h1>
-      <ul class="hero__facts mono">
-        <li>{t.heroOnline(profile.handle)}</li>
-        <li>{profile.languages.join(' · ')}</li>
-        <li>{t.heroStudy}</li>
-      </ul>
+
+      <div class="board">
+        <article class="note note--hello" data-drag>
+          <p class="mono">{t.hello}</p>
+          <p class="note__big">
+            {t.make[0]} <em>{t.make[1]}</em>
+          </p>
+        </article>
+        <article class="note note--term" data-drag>
+          <p class="mono" aria-hidden="true">
+            ~/{profile.handle}
+          </p>
+          <dl>
+            <dt>$ whoami</dt>
+            <dd>{profile.handle}</dd>
+            <dt>$ ls languages</dt>
+            <dd>{profile.languages.join('  ')}</dd>
+            <dt>$ uname -s</dt>
+            <dd>Linux</dd>
+          </dl>
+        </article>
+        <article class="note note--study" data-drag>
+          <p class="mono">{t.nowLabel}</p>
+          <p class="note__mid">{t.now}</p>
+          <p class="note__links mono">
+            <a href="#about">{t.aboutMe} →</a>
+            <a href={`https://github.com/${profile.github}`} target="_blank" rel="noopener">
+              GitHub ↗
+            </a>
+          </p>
+        </article>
+        <article class="note note--make" data-drag>
+          <p class="mono">{t.makeLabel}</p>
+          <ul>
+            {capabilities.map((c) => (
+              <li>{isIt ? c.it.title : c.title}</li>
+            ))}
+          </ul>
+        </article>
+        {['sq', 'tr', 'cr'].map((shape) => (
+          <span class={`sticker sticker--${shape}`} data-drag aria-hidden="true">
+            <i class={`part part--${shape}`} />
+          </span>
+        ))}
+      </div>
+
+      <a class="seework" href="#work">
+        {t.seeWork} <span aria-hidden="true">↓</span>
+      </a>
     </section>
 
     <!-- ───────────── WORK ───────────── -->
     <section id="work" class="work" aria-labelledby="workTitle">
       <h2 class="display" id="workTitle" set:html={t.workTitle} />
-      <ul class="cards">
+      <ul class="panels">
         {cards.map((c) => (
-          <li>
-            <a class="card" href={c.href} target="_blank" rel="noopener">
-              <p class="card__meta mono">{c.meta.filter(Boolean).join(' · ')}</p>
-              <div>
-                <h3>{c.name}</h3>
-                <p class="card__text">{c.text}</p>
-              </div>
-              <p class="card__foot mono">
+          <li class:list={['panel', `panel--${art(c.name)}`]}>
+            <div class="panel__top">
+              <h3>{c.name}</h3>
+              <p class="panel__tag mono">{c.meta.filter(Boolean).join(' · ')}</p>
+              <a class="panel__link mono" href={c.href} target="_blank" rel="noopener">
                 {c.foot} <span aria-hidden="true">→</span>
-              </p>
-            </a>
+                <span class="sr-only">: {c.name}</span>
+              </a>
+            </div>
+            <p class="panel__text">{c.text}</p>
+            <div class="art mono" aria-hidden="true">
+              {art(c.name) === 'mixer' && (
+                <div class="window mixer">
+                  {t.mixer.map((label, row) => (
+                    <div class="mixer__row">
+                      <span>{label}</span>
+                      <span class="meter">
+                        {Array.from({ length: 28 }, (_, i) => (
+                          <i
+                            style={`--i:${i};--h:${(0.3 + 0.7 * Math.abs(Math.sin(i * (0.7 + row) + row))).toFixed(2)}`}
+                          />
+                        ))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {art(c.name) === 'targets' && (
+                <ul class="window targets">
+                  {['native packages', 'standalone executable', 'structured logging', 'Zig toolchain'].map((target) => (
+                    <li>
+                      <span>{target}</span>
+                      <b>✓</b>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {art(c.name) === 'pipeline' && (
+                <ol class="window pipeline">
+                  {['ghostscript', 'build', 'test', 'npm', 'release'].map((step) => (
+                    <li>{step}</li>
+                  ))}
+                </ol>
+              )}
+              {art(c.name) === 'parts' && (
+                <div class="window loose">
+                  {shapes.map((shape) => (
+                    <i class={`part part--${shape}`} />
+                  ))}
+                </div>
+              )}
+            </div>
           </li>
         ))}
       </ul>

@@ -1,4 +1,4 @@
-/** Small behaviours: the hero name, the toolbox rows and the contact lettering. No libraries. */
+/** Small behaviours: the name board, the draggable notes, the toolbox rows and the contact lettering. No libraries. */
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -20,17 +20,54 @@ function whileVisible(el: Element, frame: () => void) {
   }).observe(el);
 }
 
-/* ───────── hero: the name responds to the cursor like the contact lettering (its entrance is plain CSS) ───────── */
-const heroName = $('.hero__name');
-if (heroName && !reduce && fine) {
-  document.fonts.ready.then(() => {
-    const chars = $$('.ch', heroName).map((el) => {
-      // hold each letter's slot (in em, so it follows the font size) or the centred line jitters
-      const style = getComputedStyle(el);
-      el.style.width = `${parseFloat(style.width) / parseFloat(style.fontSize)}em`;
-      return { el, base: 700 };
+/* ───────── hero: the name flips in like a departure board; click it to replay ───────── */
+const board = $('.flap__board');
+if (board && !reduce) {
+  const tiles = $$('.tile', board);
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  let run = 0;
+  const flip = () => {
+    const current = ++run;
+    tiles.forEach((tile, i) => {
+      let left = 6 + i * 2;
+      const step = () => {
+        if (current !== run) return;
+        tile.textContent = left ? letters[Math.floor(Math.random() * letters.length)] : tile.dataset.ch!;
+        tile.animate([{ transform: 'rotateX(-75deg)' }, { transform: 'none' }], 70);
+        if (left--) setTimeout(step, 75);
+      };
+      step();
     });
-    reactiveType(heroName, chars, 150, 48);
+  };
+  board.addEventListener('click', flip);
+  flip();
+}
+
+/* ───────── hero: the notes can be moved around with a mouse ───────── */
+if (fine) {
+  $$('[data-drag]').forEach((note) => {
+    let x = 0,
+      y = 0;
+    note.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (e.target as Element).closest('a')) return;
+      e.preventDefault();
+      const startX = e.clientX - x,
+        startY = e.clientY - y;
+      const move = (m: PointerEvent) => {
+        x = m.clientX - startX;
+        y = m.clientY - startY;
+        note.style.setProperty('--x', `${x}px`);
+        note.style.setProperty('--y', `${y}px`);
+      };
+      const drop = () => {
+        note.classList.remove('is-held');
+        note.removeEventListener('pointermove', move);
+      };
+      note.classList.add('is-held');
+      note.setPointerCapture(e.pointerId);
+      note.addEventListener('pointermove', move);
+      note.addEventListener('lostpointercapture', drop, { once: true });
+    });
   });
 }
 
@@ -89,9 +126,7 @@ function splitChars(el: HTMLElement) {
 }
 
 /** Letters near the pointer get lighter and softer, then settle back. */
-function reactiveType(host: HTMLElement, chars: { el: HTMLElement; base: number }[], reach = 240, opsz?: number) {
-  // setting variation settings replaces the inherited ones, so the optical size has to be repeated
-  const size = opsz ? `'opsz' ${opsz}, ` : '';
+function reactiveType(host: HTMLElement, chars: { el: HTMLElement; base: number }[], reach = 240) {
   const cur = chars.map((c) => ({ w: c.base, s: 0 }));
   let px = -1e4,
     py = -1e4;
@@ -111,7 +146,7 @@ function reactiveType(host: HTMLElement, chars: { el: HTMLElement; base: number 
       const k = Math.exp(-(dx * dx + dy * dy) / (reach * reach));
       cur[i].w += (c.base + (200 - c.base) * k - cur[i].w) * 0.14;
       cur[i].s += (100 * k - cur[i].s) * 0.14;
-      c.el.style.fontVariationSettings = `${size}'wght' ${cur[i].w.toFixed(1)}, 'SOFT' ${cur[i].s.toFixed(1)}, 'WONK' ${k > 0.3 ? 1 : 0}`;
+      c.el.style.fontVariationSettings = `'wght' ${cur[i].w.toFixed(1)}, 'SOFT' ${cur[i].s.toFixed(1)}, 'WONK' ${k > 0.3 ? 1 : 0}`;
     });
   });
 }
