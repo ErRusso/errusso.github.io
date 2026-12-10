@@ -1,4 +1,4 @@
-/** Small behaviours: the name, the draggable notes, the toolbox rows and the contact lettering. No libraries. */
+/** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows and the contact lettering. No libraries. */
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -18,6 +18,34 @@ function whileVisible(el: Element, frame: () => void) {
     cancelAnimationFrame(id);
     if (e.isIntersecting) loop();
   }).observe(el);
+}
+
+/* ───────── menu: mark the section being looked at ───────── */
+const nav = $('.bar__nav');
+if (nav) {
+  const links = $$<HTMLAnchorElement>('a', nav);
+  const sections = links.map((a) => $(a.hash));
+  let current: HTMLAnchorElement | undefined;
+  const mark = () => {
+    // the last section whose top has passed the middle of the screen; the last one wins at the very bottom
+    const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const next = atEnd
+      ? links.at(-1)
+      : links.findLast((_, i) => (sections[i]?.getBoundingClientRect().top ?? Infinity) <= innerHeight / 2);
+    if (next !== current) {
+      current?.removeAttribute('aria-current');
+      next?.setAttribute('aria-current', 'location');
+      current = next;
+    }
+    nav.classList.toggle('has-current', !!current);
+    if (!current) return;
+    nav.style.setProperty('--at', `${current.offsetLeft}px`);
+    nav.style.setProperty('--w', `${current.offsetWidth}px`);
+  };
+  addEventListener('scroll', mark, { passive: true });
+  // also covers resizes and the web font arriving, which both move the links
+  new ResizeObserver(mark).observe(nav);
+  links.forEach((a) => new ResizeObserver(mark).observe(a));
 }
 
 /* ───────── hero: the name's letters follow the cursor; click it to drop them in again ───────── */

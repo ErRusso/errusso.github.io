@@ -187,24 +187,50 @@ em {
   translate: -50% 0;
   display: flex;
   gap: 2px;
-  padding: 4px;
+  padding: 5px;
   border-radius: 99px;
-  background: var(--white);
-  color: var(--navy);
-  box-shadow: 0 8px 30px rgba(18, 21, 58, 0.18);
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 10px 30px rgba(18, 21, 58, 0.28);
+}
+/* the orange marker slides under the section on screen (placed by main.ts) */
+.bar__nav::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: var(--w, 0);
+  translate: var(--at, 0) 0;
+  border-radius: 99px;
+  background: var(--orange);
+  opacity: 0;
+  transition:
+    translate 0.45s var(--expo),
+    width 0.45s var(--expo),
+    opacity 0.25s linear;
+}
+.bar__nav.has-current::before {
+  opacity: 1;
 }
 .bar__nav a {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   padding: 0 16px;
   border-radius: 99px;
   white-space: nowrap;
+  transition:
+    color 0.25s linear,
+    background-color 0.25s linear;
 }
-.bar__nav a:hover,
-.bar__nav a:focus-visible {
-  background: var(--navy);
-  color: var(--white);
+.bar__nav a:hover:not([aria-current]) {
+  background: rgba(244, 242, 236, 0.14);
+}
+.bar__nav a[aria-current] {
+  color: var(--navy);
+  font-weight: 650;
 }
 
 /* ── shared ── */
@@ -992,7 +1018,8 @@ em {
     animation: none;
   }
   .window,
-  .seework {
+  .seework,
+  .bar__nav::before {
     transition: none;
   }
 }
