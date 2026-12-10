@@ -94,7 +94,21 @@ async function gh<T>(path: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export async function getPulse(): Promise<Pulse> {
+let cached: Promise<Pulse> | undefined;
+
+/**
+ * Both pages share one read of GitHub, and the dev server doesn't repeat it on every request.
+ * A failed read isn't kept, so the next request tries again.
+ */
+export function getPulse(): Promise<Pulse> {
+  cached ??= readPulse().then((pulse) => {
+    if (!pulse.log) cached = undefined;
+    return pulse;
+  });
+  return cached;
+}
+
+async function readPulse(): Promise<Pulse> {
   const builtAt = new Date().toISOString();
   try {
     const raw = await gh<ApiRepo[]>(`/users/${profile.github}/repos?per_page=100&sort=pushed&type=owner`);

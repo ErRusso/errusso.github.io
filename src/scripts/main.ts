@@ -200,13 +200,30 @@ function place() {
   return { i, ratio: r && scrollY > 0 ? -r.top / r.height : null };
 }
 
+const pages = new Map<string, Promise<string>>();
+
+/** The other language's HTML, fetched once: early on hover, touch or focus so the click doesn't wait. */
+function load(path: string) {
+  let html = pages.get(path);
+  if (!html) {
+    html = fetch(path).then((res) => {
+      if (!res.ok) throw new Error(String(res.status));
+      return res.text();
+    });
+    html.catch(() => pages.delete(path));
+    pages.set(path, html);
+  }
+  return html;
+}
+
 async function switchTo(url: URL, push: boolean) {
   if (busy) return;
   busy = true;
+  const link = $('.bar__lang');
+  link?.classList.add('is-loading');
+  link?.setAttribute('aria-busy', 'true');
   try {
-    const res = await fetch(url.pathname);
-    if (!res.ok) throw new Error(String(res.status));
-    const next = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const next = new DOMParser().parseFromString(await load(url.pathname), 'text/html');
 
     const swap = () => {
       const { i, ratio } = place();
@@ -243,6 +260,8 @@ async function switchTo(url: URL, push: boolean) {
     location.assign(url.href); // offline or the fetch failed: load it the ordinary way
   } finally {
     busy = false;
+    link?.classList.remove('is-loading');
+    link?.removeAttribute('aria-busy');
   }
 }
 
@@ -252,6 +271,16 @@ document.addEventListener('click', (e) => {
   e.preventDefault();
   void switchTo(new URL(link.href), true);
 });
+for (const type of ['pointerover', 'focusin', 'touchstart']) {
+  document.addEventListener(
+    type,
+    (e) => {
+      const link = (e.target as Element).closest<HTMLAnchorElement>('a.bar__lang');
+      if (link) load(new URL(link.href).pathname).catch(() => {});
+    },
+    { passive: true },
+  );
+}
 // back and forward between the two languages (hash-only changes keep the same path)
 addEventListener('popstate', () => {
   if (location.pathname !== shown) void switchTo(new URL(location.href), false);

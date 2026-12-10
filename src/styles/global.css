@@ -233,6 +233,36 @@ em {
   font-weight: 650;
 }
 
+/* a ring turns around the language while its page is on the way; quick switches never show it */
+.bar__lang.is-loading {
+  position: relative;
+}
+.bar__lang.is-loading::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: -9px;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  opacity: 0;
+  animation:
+    appear 0.1s linear 0.15s forwards,
+    spin 0.7s linear infinite;
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* the language switch cross-fades the page; the menu glides to its new width */
 .bar__nav {
   view-transition-name: menu;
@@ -1027,6 +1057,10 @@ em {
   .meter i,
   .name__art.play .ch {
     animation: none;
+  }
+  /* the loading ring shows, without turning */
+  .bar__lang.is-loading::after {
+    animation: appear 0.1s linear 0.15s forwards;
   }
   .window,
   .seework,
