@@ -248,11 +248,9 @@ em {
 }
 .hero__line {
   display: block;
-  animation: rise 1s var(--expo) backwards;
 }
 .hero__title em {
   color: var(--cobalt);
-  animation-delay: 0.45s;
 }
 .hero__name {
   display: inline-block;
@@ -262,7 +260,6 @@ em {
   font-size: 1.2em;
   font-weight: 700;
   white-space: nowrap;
-  animation: wipe 0.8s var(--expo) 0.1s backwards;
 }
 .hero__word {
   display: inline-block;
@@ -270,21 +267,10 @@ em {
 .hero__name .ch {
   display: inline-block;
   text-align: center;
-  animation: letter 0.9s var(--expo) calc(0.3s + var(--i) * 45ms) backwards;
-}
-@keyframes rise {
-  from {
-    transform: translateY(0.35em);
-  }
-}
-@keyframes wipe {
-  from {
-    background-size: 0% 100%;
-  }
+  animation: letter 0.7s var(--expo) calc(var(--i) * 40ms) backwards;
 }
 @keyframes letter {
   from {
-    opacity: 0;
     transform: translateY(0.55em) rotate(10deg);
   }
 }
@@ -654,8 +640,6 @@ em {
   .card {
     transition: none;
   }
-  .hero__line,
-  .hero__name,
   .hero__name .ch {
     animation: none;
   }
