@@ -34,7 +34,7 @@ function init() {
   if (nav) {
     const links = $$<HTMLAnchorElement>('a', nav);
     const sections = links.map((a) => $(a.hash));
-    let current: HTMLAnchorElement | undefined;
+    let current = links.find((a) => a.hasAttribute('aria-current'));
     const mark = () => {
       // the last section whose top has passed the middle of the screen; the last one wins at the very bottom
       const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
@@ -216,52 +216,86 @@ function load(path: string) {
   return html;
 }
 
+/* the translated blocks; the name and the toolbox read the same in both languages */
+const words =
+  '.note, .seework, .display, .panel, .pulse__sub, .log, .commits, .about__intro, .about__make, .contact > p';
+const spring = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
+const onScreen = () =>
+  $$(words, $('main')!).filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < innerHeight;
+  });
+
+/** Blocks lift away one after another, or drop back in like the notes they are. */
+function shuffle(blocks: HTMLElement[], way: 'out' | 'in') {
+  const out = way === 'out';
+  return Promise.all(
+    blocks.flatMap((el, i) => {
+      const timing: KeyframeAnimationOptions = {
+        duration: out ? 170 : 480,
+        delay: i * (out ? 20 : 55),
+        fill: out ? 'forwards' : 'backwards',
+      };
+      const hidden = out ? '0 -14px' : '0 26px';
+      // added on top of the element's own offset, so a dragged note doesn't jump
+      return [
+        el.animate(
+          { translate: out ? ['0 0', hidden] : [hidden, '0 0'] },
+          { ...timing, easing: out ? 'ease-in' : spring, composite: 'add' },
+        ),
+        el.animate({ opacity: out ? [1, 0] : [0, 1] }, { ...timing, duration: out ? 170 : 260 }),
+      ].map((a) => a.finished);
+    }),
+  );
+}
+
 async function switchTo(url: URL, push: boolean) {
   if (busy) return;
   busy = true;
-  const link = $('.bar__lang');
-  link?.classList.add('is-loading');
-  link?.setAttribute('aria-busy', 'true');
+  const toggle = $('.bar__lang')!;
+  const before = toggle.dataset.lang!;
+  // the marker moves at once; the words follow
+  toggle.dataset.lang = before === 'en' ? 'it' : 'en';
+  toggle.setAttribute('aria-busy', 'true');
   try {
-    const next = new DOMParser().parseFromString(await load(url.pathname), 'text/html');
+    const leaving = reduce ? [] : onScreen();
+    const [html] = await Promise.all([load(url.pathname), shuffle(leaving, 'out')]);
+    const next = new DOMParser().parseFromString(html, 'text/html');
 
-    const swap = () => {
-      const { i, ratio } = place();
-      page.abort();
-      page = new AbortController();
-      document.documentElement.lang = next.documentElement.lang;
-      document.title = next.title;
-      for (const sel of ['meta[name="description"]', 'link[rel="canonical"]']) {
-        const fresh = $(sel, next);
-        if (fresh) $(sel)?.replaceWith(fresh);
-      }
-      next.querySelectorAll('script').forEach((el) => el.remove());
-      $('.name__art', next.body)?.classList.remove('play'); // the name doesn't drop in again
-      document.body.replaceChildren(...next.body.childNodes);
-      if (push) history.pushState(null, '', url.pathname + url.hash);
-      shown = url.pathname;
-      const section = $$('main > section')[i];
-      const top =
-        ratio === null || !section ? 0 : section.getBoundingClientRect().top + scrollY + ratio * section.offsetHeight;
-      scrollTo({ top, behavior: 'instant' });
-      init();
-      if (push) $('.bar__lang')?.focus({ preventScroll: true });
-    };
-
-    if (reduce) swap();
-    else if (document.startViewTransition) await document.startViewTransition(swap).updateCallbackDone;
-    else {
-      await document.body.animate({ opacity: [1, 0] }, { duration: 180, fill: 'forwards' }).finished;
-      swap();
-      document.body.getAnimations().forEach((a) => a.cancel());
-      document.body.animate({ opacity: [0, 1] }, 260);
+    const { i, ratio } = place();
+    page.abort();
+    page = new AbortController();
+    document.documentElement.lang = next.documentElement.lang;
+    document.title = next.title;
+    for (const sel of ['meta[name="description"]', 'link[rel="canonical"]']) {
+      const fresh = $(sel, next);
+      if (fresh) $(sel)?.replaceWith(fresh);
     }
+
+    // the header stays, so its markers can glide; only its words change
+    for (const sel of ['.skip', '.bar__nav a']) {
+      const fresh = $$(sel, next.body);
+      $$(sel).forEach((el, n) => (el.textContent = fresh[n].textContent));
+    }
+    $('.bar__nav')!.setAttribute('aria-label', $('.bar__nav', next.body)!.getAttribute('aria-label')!);
+    for (const { name, value } of $('.bar__lang', next.body)!.attributes) toggle.setAttribute(name, value);
+
+    $('.name__art', next.body)?.classList.remove('play'); // the name doesn't drop in again
+    $('main')!.replaceWith($('main', next.body)!);
+    if (push) history.pushState(null, '', url.pathname + url.hash);
+    shown = url.pathname;
+
+    const section = $$('main > section')[i];
+    const top =
+      ratio === null || !section ? 0 : section.getBoundingClientRect().top + scrollY + ratio * section.offsetHeight;
+    scrollTo({ top, behavior: 'instant' });
+    init();
+    if (!reduce) void shuffle(onScreen(), 'in').catch(() => {});
   } catch {
     location.assign(url.href); // offline or the fetch failed: load it the ordinary way
   } finally {
     busy = false;
-    link?.classList.remove('is-loading');
-    link?.removeAttribute('aria-busy');
+    toggle.removeAttribute('aria-busy');
   }
 }
 

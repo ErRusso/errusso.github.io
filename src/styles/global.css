@@ -157,14 +157,10 @@ em {
   align-items: center;
   padding: calc(14px + env(safe-area-inset-top, 0px)) calc(var(--pad) + var(--sr)) 14px calc(var(--pad) + var(--sl));
 }
-.bar__logo,
-.bar__lang {
+.bar__logo {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  min-width: 44px;
-}
-.bar__logo {
   gap: 9px;
   font-size: 22px;
   font-weight: 650;
@@ -174,10 +170,6 @@ em {
 .bar__logo .part {
   --ps: 15px;
   color: var(--orange);
-}
-.bar__lang {
-  justify-content: flex-end;
-  font-weight: 600;
 }
 .bar__nav {
   position: fixed;
@@ -233,45 +225,52 @@ em {
   font-weight: 650;
 }
 
-/* a ring turns around the language while its page is on the way; quick switches never show it */
-.bar__lang.is-loading {
+/* ── language: the menu's little sibling, with the same orange marker ── */
+.bar__lang {
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, 40px);
+  align-items: center;
+  padding: 5px;
+  border-radius: 99px;
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 10px 30px rgba(18, 21, 58, 0.18);
 }
-.bar__lang.is-loading::after {
+.bar__lang::before {
   content: '';
   position: absolute;
-  top: 6px;
-  right: -9px;
-  width: 32px;
-  height: 32px;
-  border: 2px solid var(--line);
-  border-top-color: var(--orange);
-  border-radius: 50%;
-  opacity: 0;
-  animation:
-    appear 0.1s linear 0.15s forwards,
-    spin 0.7s linear infinite;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: 40px;
+  border-radius: 99px;
+  background: var(--orange);
+  transition: translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-@keyframes appear {
+.bar__lang[data-lang='it']::before {
+  translate: 100% 0;
+}
+.bar__lang span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  transition: color 0.25s linear;
+}
+.bar__lang[data-lang='en'] span:first-child,
+.bar__lang[data-lang='it'] span:last-child {
+  color: var(--navy);
+  font-weight: 650;
+}
+/* still on its way: the marker breathes */
+.bar__lang[aria-busy]::before {
+  animation: breathe 0.8s ease-in-out 0.3s infinite alternate;
+}
+@keyframes breathe {
   to {
-    opacity: 1;
+    opacity: 0.5;
   }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* the language switch cross-fades the page; the menu glides to its new width */
-.bar__nav {
-  view-transition-name: menu;
-}
-::view-transition-group(*),
-::view-transition-old(*),
-::view-transition-new(*) {
-  animation-duration: 0.45s;
-  animation-timing-function: var(--expo);
 }
 
 /* ── shared ── */
@@ -1058,13 +1057,13 @@ em {
   .name__art.play .ch {
     animation: none;
   }
-  /* the loading ring shows, without turning */
-  .bar__lang.is-loading::after {
-    animation: appear 0.1s linear 0.15s forwards;
+  .bar__lang[aria-busy]::before {
+    animation: none;
   }
   .window,
   .seework,
-  .bar__nav::before {
+  .bar__nav::before,
+  .bar__lang::before {
     transition: none;
   }
 }

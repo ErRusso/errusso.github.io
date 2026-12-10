@@ -85,11 +85,12 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
       class="bar__lang mono"
       href={path[other]}
       hreflang={other}
-      lang={other}
       rel="alternate"
       aria-label={t.switchLabel}
+      data-lang={lang}
     >
-      {other.toUpperCase()}
+      <span aria-hidden="true">EN</span>
+      <span aria-hidden="true">IT</span>
     </a>
   </header>
 
