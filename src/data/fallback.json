@@ -8,6 +8,15 @@
       "stars": 2,
       "pushedAt": "2026-01-01T00:00:00Z",
       "license": "MIT"
+    },
+    {
+      "name": "pipeq",
+      "description": "Per-device equalizer for PipeWire",
+      "url": "https://github.com/ErRusso/pipeq",
+      "language": "Rust",
+      "stars": 0,
+      "pushedAt": "2026-12-10T00:00:00Z",
+      "license": "MIT"
     }
   ]
 }

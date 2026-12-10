@@ -57,7 +57,7 @@ const cards = [
 ];
 
 // each known project gets its own drawing; new ones get the loose shapes
-const drawings: Record<string, string> = { pipeduck: 'mixer', marmotta: 'targets', libgs: 'pipeline' };
+const drawings: Record<string, string> = { pipeduck: 'mixer', pipeq: 'curve', marmotta: 'targets', libgs: 'pipeline' };
 const art = (name: string) => drawings[name] ?? 'parts';
 
 // the name, letter by letter, so each one can move on its own
@@ -183,6 +183,25 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
                       </span>
                     </div>
                   ))}
+                </div>
+              )}
+              {art(c.name) === 'curve' && (
+                <div class="window curve">
+                  <svg viewBox="0 0 300 120">
+                    <path class="curve__grid" d="M0 60H300M60 8V112M150 8V112M240 8V112" />
+                    <path
+                      class="curve__line"
+                      pathLength="1"
+                      d="M0 66C28 66 36 26 60 26S106 92 150 92S210 40 240 40S276 60 300 60"
+                    />
+                    {[
+                      [60, 26],
+                      [150, 92],
+                      [240, 40],
+                    ].map(([x, y]) => (
+                      <circle cx={x} cy={y} r="8" />
+                    ))}
+                  </svg>
                 </div>
               )}
               {art(c.name) === 'targets' && (

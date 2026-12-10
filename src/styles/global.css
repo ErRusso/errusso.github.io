@@ -722,6 +722,36 @@ html.own-bar::-webkit-scrollbar {
     transform: scaleY(0.22);
   }
 }
+.curve svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.curve__grid {
+  fill: none;
+  stroke: var(--line);
+}
+.curve__line {
+  fill: none;
+  stroke: var(--cobalt);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+.panel:hover .curve__line {
+  animation: draw 1.2s var(--expo);
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.curve circle {
+  fill: var(--white);
+  stroke: var(--orange);
+  stroke-width: 4;
+}
 .targets li,
 .pipeline li {
   display: flex;
@@ -1129,6 +1159,7 @@ html.own-bar::-webkit-scrollbar {
     animation: none !important;
   }
   .meter i,
+  .panel:hover .curve__line,
   .name__art.play .ch {
     animation: none;
   }

@@ -31,7 +31,7 @@ export const hidden: string[] = [
 ];
 
 /** Repos shown first, in this order. Anything else visible follows, newest push first. */
-export const featured: string[] = ['pipeduck'];
+export const featured: string[] = ['pipeduck', 'pipeq'];
 
 /** The "what I make" list in the About section. */
 export const capabilities = [
@@ -77,6 +77,10 @@ export const blurbs: Record<string, Record<Lang, string>> = {
   pipeduck: {
     en: 'Automatic audio ducking for PipeWire: music steps back while someone speaks.',
     it: 'Ducking audio automatico per PipeWire: la musica si fa da parte mentre qualcuno parla.',
+  },
+  pipeq: {
+    en: 'A per-device equalizer for PipeWire: every headphone and mic gets its own sound.',
+    it: 'Un equalizzatore per PipeWire, dispositivo per dispositivo: ogni cuffia e microfono ha il suo suono.',
   },
 };
 
