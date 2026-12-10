@@ -249,6 +249,24 @@ function shuffle(blocks: HTMLElement[], way: 'out' | 'in') {
   );
 }
 
+/** Sends the menu off its own edge of the screen (top, or bottom on phones), or brings it back. */
+function dock(way: 'out' | 'in') {
+  const menu = $('.bar__nav')!;
+  menu.getAnimations().forEach((a) => a.cancel()); // measure it where it belongs
+  const r = menu.getBoundingClientRect();
+  const away = r.top < innerHeight / 2 ? `0 ${-r.bottom - 40}px` : `0 ${innerHeight - r.top + 40}px`;
+  const out = way === 'out';
+  return menu.animate(
+    { translate: out ? ['0 0', away] : [away, '0 0'] },
+    {
+      duration: out ? 320 : 650,
+      easing: out ? 'cubic-bezier(0.5, 0, 0.75, 0)' : 'cubic-bezier(0.34, 1.3, 0.64, 1)',
+      fill: out ? 'forwards' : 'none',
+      composite: 'add', // keeps the centring translate it already has
+    },
+  ).finished;
+}
+
 async function switchTo(url: URL, push: boolean) {
   if (busy) return;
   busy = true;
@@ -259,7 +277,7 @@ async function switchTo(url: URL, push: boolean) {
   toggle.setAttribute('aria-busy', 'true');
   try {
     const leaving = reduce ? [] : onScreen();
-    const [html] = await Promise.all([load(url.pathname), shuffle(leaving, 'out')]);
+    const [html] = await Promise.all([load(url.pathname), shuffle(leaving, 'out'), reduce ? null : dock('out')]);
     const next = new DOMParser().parseFromString(html, 'text/html');
 
     const { i, ratio } = place();
@@ -272,7 +290,7 @@ async function switchTo(url: URL, push: boolean) {
       if (fresh) $(sel)?.replaceWith(fresh);
     }
 
-    // the header stays, so its markers can glide; only its words change
+    // the header stays; the menu takes its new words while it is out of sight
     for (const sel of ['.skip', '.bar__nav a']) {
       const fresh = $$(sel, next.body);
       $$(sel).forEach((el, n) => (el.textContent = fresh[n].textContent));
@@ -290,7 +308,10 @@ async function switchTo(url: URL, push: boolean) {
       ratio === null || !section ? 0 : section.getBoundingClientRect().top + scrollY + ratio * section.offsetHeight;
     scrollTo({ top, behavior: 'instant' });
     init();
-    if (!reduce) void shuffle(onScreen(), 'in').catch(() => {});
+    if (!reduce) {
+      void shuffle(onScreen(), 'in').catch(() => {});
+      void dock('in').catch(() => {});
+    }
   } catch {
     location.assign(url.href); // offline or the fetch failed: load it the ordinary way
   } finally {
