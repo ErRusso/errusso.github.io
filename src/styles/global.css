@@ -273,6 +273,35 @@ em {
   }
 }
 
+/* ── cursor: an arrow in the site's colours, orange over links, the cross part for things you can move ── */
+@media (hover: hover) and (pointer: fine) {
+  html {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M5 3 27 15 17 17.5 12.5 27Z' fill='%2312153a' stroke='%23f4f2ec' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+        5 3,
+      auto;
+  }
+  a,
+  a * {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath d='M5 3 27 15 17 17.5 12.5 27Z' fill='%23ff5a1f' stroke='%2312153a' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+        5 3,
+      pointer;
+  }
+  .js [data-drag] {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath transform='translate%2816 16%29 scale%281%29' d='M-4-12h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='%2312153a' stroke='%23f4f2ec' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+        16 16,
+      grab;
+  }
+  .js [data-drag].is-held {
+    cursor:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Cpath transform='translate%2816 16%29 scale%280.8%29' d='M-4-12h8v8h8v8h-8v8h-8v-8h-8v-8h8z' fill='%23ff5a1f' stroke='%2312153a' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E")
+        16 16,
+      grabbing;
+  }
+}
+
 /* ── shared ── */
 .pill {
   display: inline-flex;
@@ -325,7 +354,6 @@ em {
   flex-wrap: wrap;
   justify-content: center;
   column-gap: 0.24em;
-  cursor: pointer;
   user-select: none;
 }
 .name__word {
@@ -374,13 +402,9 @@ em {
   translate: var(--x, 0) var(--y, 0);
   transition: scale 0.25s var(--expo);
 }
-.js [data-drag] {
-  cursor: grab;
-}
 [data-drag].is-held {
   z-index: 5;
   scale: 1.04;
-  cursor: grabbing;
   user-select: none;
 }
 .note--hello {

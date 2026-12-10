@@ -58,14 +58,9 @@ function init() {
     page.signal.addEventListener('abort', () => sizes.disconnect());
   }
 
-  /* ───────── hero: the name's letters follow the cursor; click it to drop them in again ───────── */
+  /* ───────── hero: the name's letters follow the cursor ───────── */
   const heroName = $('.name__art');
   if (heroName && !reduce) {
-    heroName.addEventListener('click', () => {
-      heroName.classList.remove('play');
-      void heroName.offsetWidth; // restart the CSS animation
-      heroName.classList.add('play');
-    });
     if (fine) {
       const chars = $$('.name__word', heroName).flatMap((word, wi) =>
         $$('.ch', word).map((el) => ({ el, base: wi === 0 ? 650 : 400 })),
