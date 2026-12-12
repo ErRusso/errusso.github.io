@@ -451,11 +451,10 @@ html.own-bar::-webkit-scrollbar {
 }
 [data-drag] {
   translate: var(--x, 0) var(--y, 0);
-  transition: scale 0.25s var(--expo);
+  transition: box-shadow 0.3s var(--expo);
 }
 [data-drag].is-held {
-  z-index: 5;
-  scale: 1.04;
+  box-shadow: 0 30px 56px rgba(18, 21, 58, 0.28);
   user-select: none;
 }
 .note--hello {
@@ -728,9 +727,20 @@ html.own-bar::-webkit-scrollbar {
   height: auto;
   overflow: visible;
 }
-.curve__grid {
+.curve__axis text {
+  fill: var(--navy);
+  fill-opacity: 0.7;
+  font: 6.5px var(--mono);
+}
+.curve__grid,
+.curve__zero {
   fill: none;
-  stroke: var(--line);
+  stroke: var(--navy);
+  stroke-opacity: 0.07;
+  stroke-width: 0.8;
+}
+.curve__zero {
+  stroke-opacity: 0.18;
 }
 .curve__line {
   fill: none;
@@ -739,49 +749,212 @@ html.own-bar::-webkit-scrollbar {
   stroke-linecap: round;
   stroke-dasharray: 1;
 }
-.panel:hover .curve__line {
-  animation: draw 1.2s var(--expo);
+.curve.play .curve__line {
+  animation: draw 1.8s;
+}
+.curve.play .curve__dot {
+  animation:
+    dot-out 0.2s forwards,
+    dot-in 0.14s var(--pop, 0.7s) forwards;
 }
 @keyframes draw {
-  from {
+  0% {
+    stroke-dashoffset: 0;
+    animation-timing-function: ease-in;
+  }
+  14%,
+  14.001% {
     stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.15, 1);
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dot-out {
+  to {
+    scale: 0;
+  }
+}
+@keyframes dot-in {
+  from {
+    scale: 0;
+  }
+  50% {
+    scale: 1.35;
+  }
+  to {
+    scale: 1;
   }
 }
 .curve circle {
   fill: var(--white);
   stroke: var(--orange);
-  stroke-width: 4;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
 }
-.targets li,
-.pipeline li {
+text.curve__dot {
+  fill: var(--navy);
+  font: 700 7px var(--mono);
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* marmotta and libgs: one timeline number per scene (--t, 0 to 1) and every part reads its own state from it.
+   Without animation --t rests at 0.9, so the finished scene shows. */
+@property --t {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.9;
+}
+.term,
+.render {
+  animation: timeline 11s linear infinite;
+}
+.render {
+  animation-duration: 6s;
+}
+@keyframes timeline {
+  from {
+    --t: 0;
+  }
+  to {
+    --t: 1;
+  }
+}
+.term__body,
+.render__body {
+  opacity: clamp(0, calc((1 - var(--t)) * 20), 1);
+}
+/* a part is "in" from --s on, over a short ramp */
+.term__targets li,
+.render__chips li,
+.render__ship {
+  --in: clamp(0, calc((var(--t) - var(--s)) * 30), 1);
+  opacity: var(--in);
+  translate: 0 calc((1 - var(--in)) * 8px);
+}
+.term,
+.render {
+  letter-spacing: 0;
+  text-transform: none;
+}
+.term {
+  font-size: 13px;
+}
+.term__line {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  min-height: 38px;
-  border-bottom: 1px solid var(--line);
+  height: 24px;
+  white-space: pre;
 }
-.targets b {
+.term__type {
+  display: block;
+  overflow: hidden;
+  width: round(down, calc(clamp(0, calc((var(--t) - var(--s)) / var(--l)), 1) * var(--n) * 1ch), 1ch);
+}
+.term__caret {
+  width: 0.6em;
+  height: 1.1em;
+  margin-left: 2px;
+  background: var(--navy);
+  opacity: calc(
+    clamp(0, calc((var(--t) - var(--s)) * 200), 1) * clamp(0, calc((var(--s) + var(--l) - var(--t)) * 200), 1)
+  );
+}
+.term__line--cmd {
+  font-weight: 700;
+}
+.term__line--log {
+  color: var(--mute);
+}
+.term__line--ok {
   color: var(--cobalt);
+  font-weight: 700;
 }
-.pipeline {
-  counter-reset: step;
+.term__targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
 }
-.pipeline li {
-  justify-content: flex-start;
-  gap: 14px;
-  min-height: 32px;
-}
-.pipeline li::before {
-  counter-increment: step;
-  content: counter(step);
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+.term__targets li,
+.render__chips li {
+  padding: 4px 10px;
+  border-radius: 99px;
   background: var(--navy);
   color: var(--white);
   font-size: 11px;
+}
+.term__targets li:nth-child(odd) {
+  background: var(--orange);
+}
+.render__body {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 4vw, 40px);
+  font-size: 12px;
+}
+.render__page {
+  --p: clamp(0, calc((var(--t) - 0.05) / 0.4), 1);
+  position: relative;
+  flex: none;
+  width: 104px;
+  aspect-ratio: 100 / 130;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: var(--bone);
+}
+.render__page svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  clip-path: inset(0 0 calc(100% - var(--p) * 100%) 0);
+}
+.render__scan {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: calc(var(--p) * 100%);
+  height: 2px;
+  background: var(--orange);
+  box-shadow: 0 0 12px var(--orange);
+  opacity: clamp(0, calc((1 - var(--p)) * 40), 1);
+}
+.r-ink {
+  fill: var(--navy);
+}
+.r-dim {
+  fill: var(--line);
+}
+.r-hot {
+  fill: var(--orange);
+}
+.r-bars {
+  fill: none;
+  stroke: var(--cobalt);
+  stroke-width: 8;
+}
+.render__file {
+  font-size: 16px;
+  font-weight: 700;
+}
+.render__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.render__chips li {
+  background: var(--cobalt);
+}
+.render__ship {
+  color: var(--cobalt);
+  font-weight: 700;
 }
 .loose {
   display: flex;
@@ -836,12 +1009,24 @@ html.own-bar::-webkit-scrollbar {
 }
 .log a {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px 14px;
+  gap: 10px 8px;
   padding: 22px 0;
 }
+.log__kind {
+  grid-column: 3;
+  color: var(--mute);
+  text-transform: uppercase;
+}
+.log__kind::after {
+  content: ' ·';
+}
+.log__kind--release {
+  color: var(--cobalt);
+}
 .log time {
+  grid-column: 4;
   justify-self: end;
   color: var(--mute);
 }
@@ -1159,7 +1344,10 @@ html.own-bar::-webkit-scrollbar {
     animation: none !important;
   }
   .meter i,
-  .panel:hover .curve__line,
+  .term,
+  .render,
+  .curve.play .curve__line,
+  .curve.play .curve__dot,
   .name__art.play .ch {
     animation: none;
   }

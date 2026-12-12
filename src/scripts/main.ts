@@ -1,4 +1,6 @@
 /** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows, the contact lettering, the scrollbar and the language switch. No libraries. */
+import { drawTime, tune } from '../lib/eq';
+
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -72,28 +74,78 @@ function init() {
 
   /* ───────── the notes can be moved around with a mouse ───────── */
   if (fine) {
-    $$('[data-drag]').forEach((note) => {
+    const stack = $$('[data-drag]');
+    // the card you touch goes to the top; the order stays below the header (z-index 100)
+    const raise = (note: HTMLElement) => {
+      stack.splice(stack.indexOf(note), 1);
+      stack.push(note);
+      stack.forEach((n, i) => (n.style.zIndex = String(5 + i)));
+    };
+    stack.slice().forEach((note) => {
       let x = 0,
         y = 0;
+      // paper physics: the note lifts about the point you hold and trails behind the pointer
+      let lift = 1,
+        tilt = 0,
+        vx = 0,
+        held = false,
+        looping = false,
+        gx = 0,
+        gy = 0,
+        side = 1;
+      const paint = () => {
+        note.style.transform = `translate(${gx}px, ${gy}px) rotate(${tilt}deg) scale(${lift}) translate(${-gx}px, ${-gy}px)`;
+      };
+      const frame = () => {
+        vx *= 0.82;
+        const want = reduce ? 0 : Math.max(-10, Math.min(10, vx * 0.45)) * side;
+        tilt += (want - tilt) * 0.16;
+        lift += ((held ? 1.07 : 1) - lift) * 0.2;
+        paint();
+        if (held || Math.abs(tilt) > 0.05 || Math.abs(lift - 1) > 0.002) requestAnimationFrame(frame);
+        else {
+          looping = false;
+          note.style.transform = '';
+        }
+      };
       note.addEventListener('pointerdown', (e) => {
         if (e.button !== 0 || (e.target as Element).closest('a')) return;
         e.preventDefault();
+        raise(note);
+        // the grab point, in the note's own (unrotated) frame, measured from its centre
+        const box = note.getBoundingClientRect();
+        const angle = (parseFloat(getComputedStyle(note).rotate) || 0) * (Math.PI / 180);
+        const dx = e.clientX - (box.left + box.width / 2),
+          dy = e.clientY - (box.top + box.height / 2);
+        gx = dx * Math.cos(-angle) - dy * Math.sin(-angle);
+        gy = dx * Math.sin(-angle) + dy * Math.cos(-angle);
+        // held high on the note, the body swings below; held low, it swings the other way
+        side = gy > 0 ? -1 : 1;
         const startX = e.clientX - x,
           startY = e.clientY - y;
+        let lastX = e.clientX;
         const move = (m: PointerEvent) => {
           x = m.clientX - startX;
           y = m.clientY - startY;
+          vx += (m.clientX - lastX) * 0.6;
+          lastX = m.clientX;
           note.style.setProperty('--x', `${x}px`);
           note.style.setProperty('--y', `${y}px`);
         };
         const drop = () => {
+          held = false;
           note.classList.remove('is-held');
           note.removeEventListener('pointermove', move);
         };
+        held = true;
         note.classList.add('is-held');
         note.setPointerCapture(e.pointerId);
         note.addEventListener('pointermove', move);
         note.addEventListener('lostpointercapture', drop, { once: true });
+        if (!looping) {
+          looping = true;
+          requestAnimationFrame(frame);
+        }
       });
     });
   }
@@ -118,6 +170,42 @@ function init() {
       }
     });
   }
+
+  /* ───────── pipeq curve: every hover tunes new EQ bands and draws their real summed response ───────── */
+  $$('.curve').forEach((curve) => {
+    const line = $('.curve__line', curve);
+    const panel = curve.closest('.panel');
+    const dots = $$('circle', curve);
+    const labels = $$('text.curve__dot', curve);
+    if (!line || !panel) return;
+    panel.addEventListener(
+      'pointerenter',
+      () => {
+        if (curve.classList.contains('play')) return;
+        const next = tune(Math.random, dots.length);
+        next.spots.forEach(({ share }, i) => {
+          // The line draws from 14% to 100% of 1.8 s; a dot pops as the line reaches it.
+          const at = `${(0.252 + 1.548 * drawTime(share) - 0.07).toFixed(3)}s`;
+          dots[i].style.setProperty('--pop', at);
+          labels[i].style.setProperty('--pop', at);
+        });
+        curve.classList.add('play');
+        // The line is fully erased 14% into its 1.8 s animation: swap in the new shape then.
+        setTimeout(() => {
+          line.setAttribute('d', next.d);
+          next.spots.forEach(({ x, y, n }, i) => {
+            dots[i].setAttribute('cx', x.toFixed(1));
+            dots[i].setAttribute('cy', y.toFixed(1));
+            labels[i].setAttribute('x', x.toFixed(1));
+            labels[i].setAttribute('y', y.toFixed(1));
+            labels[i].textContent = String(n);
+          });
+        }, 252);
+      },
+      { signal: page.signal },
+    );
+    line.addEventListener('animationend', () => curve.classList.remove('play'), { signal: page.signal });
+  });
 
   /* ───────── contact: letters rise in, then respond to the cursor through Fraunces' weight + SOFT axes ───────── */
   const cta = $('#cta');
