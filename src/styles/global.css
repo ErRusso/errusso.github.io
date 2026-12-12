@@ -602,7 +602,16 @@ html.own-bar::-webkit-scrollbar {
   gap: 16px;
   padding: clamp(20px, 3vw, 40px);
   border-radius: 28px;
-  background: linear-gradient(150deg, #2a33d6 0%, #2b34d6 20%, #2f38da 40%, #3a44e3 55%, #4550ec 70%, #4954f0 85%, #4a55f0 100%);
+  background: linear-gradient(
+    150deg,
+    #2a33d6 0%,
+    #2b34d6 20%,
+    #2f38da 40%,
+    #3a44e3 55%,
+    #4550ec 70%,
+    #4954f0 85%,
+    #4a55f0 100%
+  );
   color: var(--white);
   overflow: hidden;
 }
@@ -614,11 +623,29 @@ html.own-bar::-webkit-scrollbar {
 }
 .panel:nth-child(3n + 2) {
   --sub: var(--sky);
-  background: linear-gradient(150deg, #12153a 0%, #12153b 20%, #151841 40%, #1c2050 55%, #22275f 70%, #252a65 85%, #252a66 100%);
+  background: linear-gradient(
+    150deg,
+    #12153a 0%,
+    #12153b 20%,
+    #151841 40%,
+    #1c2050 55%,
+    #22275f 70%,
+    #252a65 85%,
+    #252a66 100%
+  );
 }
 .panel:nth-child(3n) {
   --sub: var(--navy);
-  background: linear-gradient(150deg, #ff5a1f 0%, #ff5b20 20%, #ff6224 40%, #ff722e 55%, #ff8238 70%, #ff893c 85%, #ff8a3d 100%);
+  background: linear-gradient(
+    150deg,
+    #ff5a1f 0%,
+    #ff5b20 20%,
+    #ff6224 40%,
+    #ff722e 55%,
+    #ff8238 70%,
+    #ff893c 85%,
+    #ff8a3d 100%
+  );
   color: var(--navy);
 }
 .panel__top {
@@ -1149,7 +1176,16 @@ text.curve__dot {
   margin: 48px auto 0;
   padding: clamp(28px, 5vw, 72px);
   border-radius: 28px;
-  background: linear-gradient(150deg, #12153a 0%, #12153b 20%, #151841 40%, #1c2050 55%, #22275f 70%, #252a65 85%, #252a66 100%);
+  background: linear-gradient(
+    150deg,
+    #12153a 0%,
+    #12153b 20%,
+    #151841 40%,
+    #1c2050 55%,
+    #22275f 70%,
+    #252a65 85%,
+    #252a66 100%
+  );
   color: var(--white);
   font-variation-settings: 'opsz' 48;
   font-size: clamp(28px, 3.6vw, 52px);
