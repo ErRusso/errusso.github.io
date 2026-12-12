@@ -109,7 +109,7 @@ function init() {
         }
       };
       note.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || (e.target as Element).closest('a, button')) return;
+        if (e.button !== 0 || (e.target as Element).closest('a, button, [data-email]')) return;
         e.preventDefault();
         raise(note);
         // the grab point, in the note's own (unrotated) frame, measured from its centre
