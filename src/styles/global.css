@@ -1238,11 +1238,11 @@ text.curve__dot {
 
 .desk {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 24px;
   width: 100%;
-  max-width: 1320px;
+  max-width: 920px;
   margin: clamp(48px, 8vh, 96px) auto clamp(32px, 6vh, 72px);
 }
 
@@ -1254,6 +1254,7 @@ text.curve__dot {
   padding: clamp(24px, 2.6vw, 36px);
   background: var(--white);
   container-type: inline-size;
+  grid-column: 1 / -1;
 }
 .postcard__top {
   display: flex;
