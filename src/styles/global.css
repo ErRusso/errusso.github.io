@@ -1198,15 +1198,15 @@ text.curve__dot {
   min-height: 100svh;
   display: flex;
   flex-direction: column;
+  /* the whole block, signature included, sits in the middle of a tall screen */
+  justify-content: center;
 }
 .contact__label {
   color: var(--mute);
   text-align: center;
 }
 .contact__head {
-  /* auto margins above and below the head and desk centre them in the screen */
-  margin-top: auto;
-  padding-top: clamp(24px, 5vh, 56px);
+  margin-top: clamp(24px, 5vh, 56px);
   font-size: clamp(44px, 11.6vw, 216px);
   line-height: 0.9;
   letter-spacing: -0.04em;
@@ -1245,7 +1245,7 @@ text.curve__dot {
   gap: 24px;
   width: 100%;
   max-width: 920px;
-  margin: clamp(48px, 8vh, 96px) auto auto;
+  margin: clamp(48px, 8vh, 96px) auto clamp(32px, 6vh, 72px);
 }
 
 /* the postcard: who to write to, a stamp, and the two ways to do it */
