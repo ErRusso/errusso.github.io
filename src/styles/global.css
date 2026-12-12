@@ -43,6 +43,23 @@ body {
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  hanging-punctuation: first allow-end last;
+}
+/* slashed zeros wherever the mono face is used */
+code,
+kbd,
+pre,
+samp,
+.mono,
+[class*='term'],
+[class*='mono'] {
+  font-feature-settings: 'zero' 1;
+}
+/* hang opening quote marks outside the text edge */
+blockquote,
+q {
+  quotes: '\201C' '\201D' '\2018' '\2019';
+  text-indent: -0.45em;
 }
 a {
   color: inherit;
@@ -585,7 +602,16 @@ html.own-bar::-webkit-scrollbar {
   gap: 16px;
   padding: clamp(20px, 3vw, 40px);
   border-radius: 28px;
-  background: linear-gradient(150deg, #2a33d6, #4a55f0);
+  background: linear-gradient(
+    150deg,
+    #2a33d6 0%,
+    #2b34d6 20%,
+    #2f38da 40%,
+    #3a44e3 55%,
+    #4550ec 70%,
+    #4954f0 85%,
+    #4a55f0 100%
+  );
   color: var(--white);
   overflow: hidden;
 }
@@ -597,11 +623,29 @@ html.own-bar::-webkit-scrollbar {
 }
 .panel:nth-child(3n + 2) {
   --sub: var(--sky);
-  background: linear-gradient(150deg, #12153a, #252a66);
+  background: linear-gradient(
+    150deg,
+    #12153a 0%,
+    #12153b 20%,
+    #151841 40%,
+    #1c2050 55%,
+    #22275f 70%,
+    #252a65 85%,
+    #252a66 100%
+  );
 }
 .panel:nth-child(3n) {
   --sub: var(--navy);
-  background: linear-gradient(150deg, #ff5a1f, #ff8a3d);
+  background: linear-gradient(
+    150deg,
+    #ff5a1f 0%,
+    #ff5b20 20%,
+    #ff6224 40%,
+    #ff722e 55%,
+    #ff8238 70%,
+    #ff893c 85%,
+    #ff8a3d 100%
+  );
   color: var(--navy);
 }
 .panel__top {
@@ -887,7 +931,7 @@ text.curve__dot {
   border-radius: 99px;
   background: var(--navy);
   color: var(--white);
-  font-size: 11px;
+  font-size: 12px;
 }
 .term__targets li:nth-child(odd) {
   background: var(--orange);
@@ -1118,7 +1162,7 @@ text.curve__dot {
 }
 .band__track span.it {
   font-style: italic;
-  font-weight: 300;
+  font-weight: 400;
   color: var(--cobalt);
 }
 .band__track .part {
@@ -1132,7 +1176,16 @@ text.curve__dot {
   margin: 48px auto 0;
   padding: clamp(28px, 5vw, 72px);
   border-radius: 28px;
-  background: linear-gradient(150deg, #12153a, #252a66);
+  background: linear-gradient(
+    150deg,
+    #12153a 0%,
+    #12153b 20%,
+    #151841 40%,
+    #1c2050 55%,
+    #22275f 70%,
+    #252a65 85%,
+    #252a66 100%
+  );
   color: var(--white);
   font-variation-settings: 'opsz' 48;
   font-size: clamp(28px, 3.6vw, 52px);
