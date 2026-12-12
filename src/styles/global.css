@@ -1187,7 +1187,7 @@ text.curve__dot {
   line-height: 1.45;
 }
 
-/* ── contact: a big question, then a postcard and two notes on the desk, and the name signed at the bottom ── */
+/* ── contact: a big question, then a postcard and two notes on the desk, and the copyright row at the bottom ── */
 .contact {
   --mute: #3d1405;
   --line: rgba(18, 21, 58, 0.25);
@@ -1377,28 +1377,10 @@ text.curve__dot {
   font-weight: 450;
 }
 
-/* the name, signed big across the bottom */
+/* copyright and back to top */
 .foot {
   margin-top: clamp(32px, 6vh, 72px);
   color: var(--mute);
-}
-.foot__mark {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.02em;
-  margin-bottom: 0.12em;
-  font-size: clamp(88px, 22.5vw, 420px);
-  line-height: 0.8;
-  font-style: italic;
-  font-weight: 650;
-  letter-spacing: -0.05em;
-  color: var(--navy);
-  user-select: none;
-}
-.foot__mark .part {
-  --ps: 0.22em;
-  color: var(--cobalt);
 }
 .foot__row {
   display: flex;
