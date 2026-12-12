@@ -1,4 +1,4 @@
-/** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows, the contact lettering, the scrollbar and the language switch. No libraries. */
+/** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows, the contact (lettering and copy button), the scrollbar and the language switch. No libraries. */
 import { drawTime, tune } from '../lib/eq';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
@@ -109,7 +109,7 @@ function init() {
         }
       };
       note.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || (e.target as Element).closest('a')) return;
+        if (e.button !== 0 || (e.target as Element).closest('a, button, [data-email]')) return;
         e.preventDefault();
         raise(note);
         // the grab point, in the note's own (unrotated) frame, measured from its centre
@@ -208,59 +208,55 @@ function init() {
   });
 
   /* ───────── contact: letters rise in, then respond to the cursor through Fraunces' weight + SOFT axes ───────── */
-  copyMail();
-  const cta = $('#cta');
-  if (cta && !reduce) {
-    const chars = $$('.cta__line', cta).flatMap((line, li) =>
-      splitChars(line).map((el) => ({ el, base: li === 0 ? 700 : 400 })),
-    );
-    chars.forEach((c, i) => c.el.style.setProperty('--i', String(i)));
-    cta.classList.add('is-waiting');
+  const head = $('.contact__art');
+  if (head && !reduce) {
+    const chars = $$('.ch', head).map((el) => ({ el, base: Number(el.dataset.w) }));
+    head.classList.add('is-waiting');
     const enter = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) return;
-        cta.classList.remove('is-waiting');
+        head.classList.remove('is-waiting');
         enter.disconnect();
       },
       { rootMargin: '0px 0px -20% 0px' },
     );
-    enter.observe(cta);
+    enter.observe(head);
     page.signal.addEventListener('abort', () => enter.disconnect());
-    if (fine) reactiveType(cta, chars);
+    if (fine) reactiveType(head, chars);
   }
-}
 
-function copyMail() {
-  const b = $('#copyMail') as HTMLButtonElement | null;
-  if (!b) return;
-  let timer: number | undefined;
-  b.addEventListener(
-    'click',
-    async () => {
-      try {
-        await navigator.clipboard.writeText(b.dataset.mail ?? '');
-        b.textContent = b.dataset.done ?? '';
-      } catch {
-        return;
-      }
-      clearTimeout(timer);
-      timer = window.setTimeout(() => (b.textContent = b.dataset.copy ?? ''), 1600);
-    },
-    { signal: page.signal },
-  );
-}
-
-function splitChars(el: HTMLElement) {
-  const text = el.textContent ?? '';
-  el.textContent = '';
-  return [...text].map((c) => {
-    const s = document.createElement('span');
-    s.className = 'ch';
-    s.setAttribute('aria-hidden', 'true');
-    s.textContent = c === ' ' ? '\u00a0' : c;
-    el.appendChild(s);
-    return s;
-  });
+  /* the address can be copied; the button only appears where the clipboard works */
+  const copy = $<HTMLButtonElement>('.postcard__copy');
+  const status = $('.postcard__status');
+  const address = $('[data-email]');
+  const stamp = $('.postcard__stamp');
+  if (copy && status && address && navigator.clipboard) {
+    copy.hidden = false;
+    let clear = 0;
+    copy.addEventListener(
+      'click',
+      () => {
+        clearTimeout(clear);
+        status.textContent = ''; // so the same message is announced again
+        navigator.clipboard.writeText(address.textContent?.trim() ?? '').then(
+          () => {
+            status.textContent = copy.dataset.copied ?? '';
+            // the stamp thumps down again
+            stamp?.classList.toggle('is-stamped', false);
+            void stamp?.offsetWidth;
+            stamp?.classList.toggle('is-stamped', true);
+          },
+          () => {
+            status.textContent = copy.dataset.failed ?? '';
+            getSelection()?.selectAllChildren(address);
+          },
+        );
+        clear = window.setTimeout(() => (status.textContent = ''), 4000);
+      },
+      { signal: page.signal },
+    );
+    page.signal.addEventListener('abort', () => clearTimeout(clear));
+  }
 }
 
 /** Letters near the pointer get lighter and softer, then settle back. */
@@ -386,7 +382,7 @@ function load(path: string) {
 
 /* the translated blocks; the name and the toolbox read the same in both languages */
 const words =
-  '.note, .seework, .display, .panel, .pulse__sub, .log, .commits, .about__intro, .about__make, .contact > p';
+  '.note, .seework, .display, .panel, .pulse__sub, .log, .commits, .about__intro, .about__make, .contact__label, .contact__head';
 const spring = 'cubic-bezier(0.34, 1.56, 0.64, 1)';
 const onScreen = () =>
   $$(words, $('main')!).filter((el) => {
