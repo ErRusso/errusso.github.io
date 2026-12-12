@@ -1204,7 +1204,9 @@ text.curve__dot {
   text-align: center;
 }
 .contact__head {
-  margin-top: clamp(24px, 5vh, 56px);
+  /* auto margins above and below the head and desk centre them in the screen */
+  margin-top: auto;
+  padding-top: clamp(24px, 5vh, 56px);
   font-size: clamp(44px, 11.6vw, 216px);
   line-height: 0.9;
   letter-spacing: -0.04em;
@@ -1243,7 +1245,7 @@ text.curve__dot {
   gap: 24px;
   width: 100%;
   max-width: 920px;
-  margin: clamp(48px, 8vh, 96px) auto clamp(32px, 6vh, 72px);
+  margin: clamp(48px, 8vh, 96px) auto auto;
 }
 
 /* the postcard: who to write to, a stamp, and the two ways to do it */
@@ -1377,7 +1379,7 @@ text.curve__dot {
 
 /* the name, signed big across the bottom */
 .foot {
-  margin-top: auto;
+  margin-top: clamp(32px, 6vh, 72px);
   color: var(--mute);
 }
 .foot__mark {
