@@ -439,15 +439,57 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
           <span class="cta__line">{l}</span>
         ))}
       </a>
-      <p class="contact__sub">
-        <Fragment
-          set:html={t.contactSub(
-            `<a href="mailto:${profile.email}">${profile.email}</a>`,
-            `<a href="https://github.com/${profile.github}" target="_blank" rel="noopener" aria-label="${t.ghAria}">GitHub</a>`,
-            `<a href="https://www.instagram.com/${profile.instagram}/" target="_blank" rel="noopener" aria-label="${t.igAria}">Instagram</a>`,
-          )}
-        />
-      </p>
+      <div class="contact__sub">
+        <p class="contact__lead">{t.contactLead}</p>
+        <ul class="links">
+          <li class="links__row">
+            <a class="links__main" href={`mailto:${profile.email}`}>
+              <span class="mono">{t.mailBtn}</span>
+              <span class="links__value links__value--mail">{profile.email}</span>
+            </a>
+            <button
+              type="button"
+              class="links__copy mono"
+              id="copyMail"
+              data-mail={profile.email}
+              data-copy={t.copy}
+              data-done={t.copied}
+            >
+              {t.copy}
+            </button>
+          </li>
+          <li class="links__row">
+            <a
+              class="links__main"
+              href={`https://github.com/${profile.github}`}
+              target="_blank"
+              rel="noopener"
+              aria-label={t.ghAria}
+            >
+              <span class="mono">Code</span>
+              <span class="links__value">GitHub</span>
+              <span class="links__arrow" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          </li>
+          <li class="links__row">
+            <a
+              class="links__main"
+              href={`https://www.instagram.com/${profile.instagram}/`}
+              target="_blank"
+              rel="noopener"
+              aria-label={t.igAria}
+            >
+              <span class="mono">Photos</span>
+              <span class="links__value">Instagram</span>
+              <span class="links__arrow" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
       <footer class="foot mono">
         <span>
           © {built.getUTCFullYear()} {profile.name} ({profile.handle})
