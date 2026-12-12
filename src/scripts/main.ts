@@ -208,6 +208,7 @@ function init() {
   });
 
   /* ───────── contact: letters rise in, then respond to the cursor through Fraunces' weight + SOFT axes ───────── */
+  copyMail();
   const cta = $('#cta');
   if (cta && !reduce) {
     const chars = $$('.cta__line', cta).flatMap((line, li) =>
@@ -227,6 +228,26 @@ function init() {
     page.signal.addEventListener('abort', () => enter.disconnect());
     if (fine) reactiveType(cta, chars);
   }
+}
+
+function copyMail() {
+  const b = $('#copyMail') as HTMLButtonElement | null;
+  if (!b) return;
+  let timer: number | undefined;
+  b.addEventListener(
+    'click',
+    async () => {
+      try {
+        await navigator.clipboard.writeText(b.dataset.mail ?? '');
+        b.textContent = b.dataset.done ?? '';
+      } catch {
+        return;
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => (b.textContent = b.dataset.copy ?? ''), 1600);
+    },
+    { signal: page.signal },
+  );
 }
 
 function splitChars(el: HTMLElement) {

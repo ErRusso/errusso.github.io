@@ -1227,16 +1227,93 @@ text.curve__dot {
   display: inline-block;
 }
 .contact__sub {
-  max-width: 44ch;
-  color: var(--mute);
-  font-size: clamp(17px, 1.4vw, 21px);
   margin-bottom: 40px;
 }
-.contact__sub a {
+.contact__lead {
+  color: var(--mute);
+  font-size: clamp(17px, 1.4vw, 21px);
+  max-width: 44ch;
+  margin-bottom: 20px;
+}
+.links {
+  list-style: none;
+  max-width: 1100px;
+  border-bottom: 1px solid var(--line);
+}
+.links__row {
+  position: relative;
+  border-top: 1px solid var(--line);
+}
+.links__main {
+  display: grid;
+  grid-template-columns: minmax(64px, 120px) 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 14px 0;
+  text-decoration: none;
+  transition: padding 0.5s var(--expo);
+}
+.links__main .mono {
+  color: var(--mute);
+}
+.links__value {
+  font-size: clamp(24px, 2.6vw, 38px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.links__arrow {
+  font-size: clamp(20px, 2.2vw, 30px);
+  transition: translate 0.5s var(--expo);
+}
+.links__copy {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  translate: 0 -50%;
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--mute);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.3s;
+}
+.links__copy:hover,
+.links__copy:focus-visible {
   color: var(--navy);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+}
+@media (hover: hover) {
+  .links__main:hover {
+    padding-left: 12px;
+  }
+  .links__main:hover .links__arrow {
+    translate: 4px -4px;
+  }
+}
+@media (max-width: 600px) {
+  .links__main {
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+  }
+  .links__main .mono {
+    grid-column: 1 / -1;
+  }
+  .links__row:first-child .links__main {
+    padding-bottom: 52px;
+  }
+  .links__copy {
+    top: auto;
+    bottom: 4px;
+    translate: none;
+    right: auto;
+    left: 0;
+    padding-left: 0;
+  }
 }
 .foot {
   display: flex;
