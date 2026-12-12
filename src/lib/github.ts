@@ -21,8 +21,9 @@ export interface PR {
   url: string;
   date: string;
 }
-/** One merged pull request of mine, for the changelog. */
+/** One merged pull request or one release of mine, for the changelog. */
 export interface LogEntry extends PR {
+  kind: 'pr' | 'release';
   repo: string; // short name
   own: boolean;
 }
@@ -43,7 +44,7 @@ export interface Pulse {
   repos: Repo[];
   contributions: Contribution[];
   commits: Commit[]; // latest few, newest first
-  log: LogEntry[] | null; // latest merged PRs, newest first; null when GitHub couldn't be read
+  log: LogEntry[] | null; // latest merged PRs and releases, newest first; null when GitHub couldn't be read
   builtAt: string;
 }
 
@@ -75,6 +76,14 @@ interface ApiRepo {
 interface ApiCommit {
   html_url: string;
   commit: { message: string; author?: { date: string }; committer?: { date: string } };
+}
+interface ApiRelease {
+  name: string | null;
+  tag_name: string;
+  html_url: string;
+  draft: boolean;
+  published_at: string | null;
+  created_at: string;
 }
 interface ApiSearch {
   total_count?: number;
@@ -167,8 +176,9 @@ const toPr = (i: NonNullable<ApiSearch['items']>[number]): PR => ({
 const newestFirst = (a: PR, b: PR) => +new Date(b.date) - +new Date(a.date);
 
 /**
- * My latest merged PRs. Only repos the site already shows are allowed through (visible repos of
- * mine plus the configured contributions), so hidden or unlisted repos can never leak into it.
+ * My latest merged PRs and releases. Only repos the site already shows are allowed through (visible
+ * repos of mine plus the configured contributions), so hidden or unlisted repos can never leak into it.
+ * Releases come only from my own repos: upstream releases are not mine.
  */
 async function getLog(repos: Repo[]): Promise<LogEntry[] | null> {
   const allowed = new Map<string, { repo: string; own: boolean }>();
@@ -176,12 +186,33 @@ async function getLog(repos: Repo[]): Promise<LogEntry[] | null> {
   for (const c of contribConfig) allowed.set(c.repo.toLowerCase(), { repo: c.repo.split('/')[1], own: false });
   try {
     const res = await searchPrs('');
+    const prs: LogEntry[] = (res.items ?? []).flatMap((i) => {
+      const hit = allowed.get(i.repository_url.split('/repos/')[1]?.toLowerCase() ?? '');
+      return hit ? [{ ...toPr(i), ...hit, kind: 'pr' as const }] : [];
+    });
+    const releases = (
+      await Promise.all(
+        repos.map(async (r): Promise<LogEntry[]> => {
+          try {
+            const list = await gh<ApiRelease[]>(`/repos/${profile.github}/${r.name}/releases?per_page=${LOG_PER_REPO}`);
+            return list
+              .filter((x) => !x.draft)
+              .map((x) => ({
+                kind: 'release' as const,
+                repo: r.name,
+                own: true,
+                title: String(x.name?.trim() || x.tag_name).slice(0, 120),
+                url: x.html_url,
+                date: x.published_at ?? x.created_at,
+              }));
+          } catch {
+            return []; // no releases or rate limit: skip
+          }
+        }),
+      )
+    ).flat();
     const seen = new Map<string, number>();
-    return (res.items ?? [])
-      .flatMap((i) => {
-        const hit = allowed.get(i.repository_url.split('/repos/')[1]?.toLowerCase() ?? '');
-        return hit ? [{ ...toPr(i), ...hit }] : [];
-      })
+    return [...prs, ...releases]
       .sort(newestFirst)
       .filter((e) => {
         const n = (seen.get(e.repo) ?? 0) + 1;

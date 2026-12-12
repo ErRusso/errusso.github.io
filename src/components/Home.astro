@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { getPulse } from '../lib/github';
 import { profile, stack, capabilities, blurbs, contributions as contribConfig, type Lang } from '../config';
 import { t as copy, locale, path } from '../i18n';
+import { tune, seeded, BANDS } from '../lib/eq';
 
 interface Props {
   lang: Lang;
@@ -11,6 +12,27 @@ const { lang } = Astro.props;
 const t = copy[lang];
 const other: Lang = lang === 'en' ? 'it' : 'en';
 const isIt = lang === 'it';
+
+const eq = tune(seeded(7), BANDS);
+const eqFreqs: [number, string][] = [
+  [0, '20'],
+  [39.8, '50'],
+  [69.9, '100'],
+  [100, '200'],
+  [139.8, '500'],
+  [170, '1k'],
+  [200, '2k'],
+  [239.8, '5k'],
+  [270, '10k'],
+  [300, '20k'],
+];
+const eqGains: [number, string][] = [
+  [12, '+12'],
+  [36, '+6'],
+  [60, '0'],
+  [84, '-6'],
+  [108, '-12'],
+];
 
 const pulse = await getPulse();
 const built = new Date(pulse.builtAt);
@@ -57,7 +79,7 @@ const cards = [
 ];
 
 // each known project gets its own drawing; new ones get the loose shapes
-const drawings: Record<string, string> = { pipeduck: 'mixer', pipeq: 'curve', marmotta: 'targets', libgs: 'pipeline' };
+const drawings: Record<string, string> = { pipeduck: 'mixer', pipeq: 'curve', marmotta: 'terminal', libgs: 'render' };
 const art = (name: string) => drawings[name] ?? 'parts';
 
 // the name, letter by letter, so each one can move on its own
@@ -187,39 +209,100 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
               )}
               {art(c.name) === 'curve' && (
                 <div class="window curve">
-                  <svg viewBox="0 0 300 120">
-                    <path class="curve__grid" d="M0 60H300M60 8V112M150 8V112M240 8V112" />
+                  <svg viewBox="-24 0 324 130">
                     <path
-                      class="curve__line"
-                      pathLength="1"
-                      d="M0 66C28 66 36 26 60 26S106 92 150 92S210 40 240 40S276 60 300 60"
+                      class="curve__grid"
+                      d={[
+                        ...[69.9, 170, 270].map((x) => `M${x} 12V108`),
+                        ...eqGains.filter(([y]) => y !== 60).map(([y]) => `M0 ${y}H300`),
+                      ].join('')}
                     />
-                    {[
-                      [60, 26],
-                      [150, 92],
-                      [240, 40],
-                    ].map(([x, y]) => (
-                      <circle cx={x} cy={y} r="8" />
+                    <path class="curve__zero" d="M0 60H300" />
+                    <g class="curve__axis" aria-hidden="true">
+                      {eqGains.map(([y, label]) => (
+                        <text x="-22" y={y + 2}>
+                          {label}
+                        </text>
+                      ))}
+                      {eqFreqs.map(
+                        ([x, label], i) =>
+                          ['20', '100', '1k', '10k', '20k'].includes(label) && (
+                            <text
+                              x={x}
+                              y="124"
+                              text-anchor={i === 0 ? 'start' : i === eqFreqs.length - 1 ? 'end' : 'middle'}
+                            >
+                              {label}
+                            </text>
+                          ),
+                      )}
+                    </g>
+                    <path class="curve__line" pathLength="1" d={eq.d} />
+                    {eq.spots.map(({ x, y }) => (
+                      <circle class="curve__dot" cx={x.toFixed(1)} cy={y.toFixed(1)} r="8" />
+                    ))}
+                    {eq.spots.map(({ x, y, n }) => (
+                      <text class="curve__dot" x={x.toFixed(1)} y={y.toFixed(1)}>
+                        {n}
+                      </text>
                     ))}
                   </svg>
                 </div>
               )}
-              {art(c.name) === 'targets' && (
-                <ul class="window targets">
-                  {['native packages', 'standalone executable', 'structured logging', 'Zig toolchain'].map((target) => (
-                    <li>
-                      <span>{target}</span>
-                      <b>✓</b>
-                    </li>
-                  ))}
-                </ul>
+              {art(c.name) === 'terminal' && (
+                <div class="window term">
+                  <div class="term__body">
+                    {[
+                      ['cmd', '$ marmotta build --zig', 0.04, 0.16],
+                      ['log', 'info  zig cc · cross toolchain', 0.24, 0.1],
+                      ['log', 'info  compiling addon.node', 0.36, 0.09],
+                      ['log', 'info  packing executable', 0.47, 0.08],
+                      ['ok', '✓ done  dist/app', 0.58, 0.07],
+                    ].map(([kind, text, s, l]) => (
+                      <p
+                        class={`term__line term__line--${kind}`}
+                        style={`--s:${s};--l:${l};--n:${String(text).length}`}
+                      >
+                        <span class="term__type">{text}</span>
+                        <i class="term__caret" />
+                      </p>
+                    ))}
+                    <ul class="term__targets">
+                      {['linux-x64', 'linux-arm64', 'darwin-arm64', 'win32-x64'].map((target, i) => (
+                        <li style={`--s:${0.68 + i * 0.06}`}>{target}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               )}
-              {art(c.name) === 'pipeline' && (
-                <ol class="window pipeline">
-                  {['ghostscript', 'build', 'test', 'npm', 'release'].map((step) => (
-                    <li>{step}</li>
-                  ))}
-                </ol>
+              {art(c.name) === 'render' && (
+                <div class="window render">
+                  <div class="render__body">
+                    <div class="render__page">
+                      <svg viewBox="0 0 100 130">
+                        <rect x="12" y="12" width="40" height="9" rx="2" class="r-ink" />
+                        <rect x="12" y="30" width="76" height="4" rx="2" class="r-dim" />
+                        <rect x="12" y="39" width="70" height="4" rx="2" class="r-dim" />
+                        <rect x="12" y="48" width="76" height="4" rx="2" class="r-dim" />
+                        <circle cx="32" cy="82" r="17" class="r-hot" />
+                        <path d="M56 99V74h8v25M68 99V62h8v37M80 99V84h8v15" class="r-bars" />
+                        <rect x="12" y="110" width="52" height="4" rx="2" class="r-dim" />
+                      </svg>
+                      <i class="render__scan" />
+                    </div>
+                    <div class="render__out">
+                      <p class="render__file">libgs.a</p>
+                      <ul class="render__chips">
+                        {['linux-x64', 'darwin-arm64', 'win32-x64'].map((target, i) => (
+                          <li style={`--s:${0.56 + i * 0.09}`}>{target}</li>
+                        ))}
+                      </ul>
+                      <p class="render__ship" style="--s:0.84">
+                        npm publish ✓
+                      </p>
+                    </div>
+                  </div>
+                </div>
               )}
               {art(c.name) === 'parts' && (
                 <div class="window loose">
@@ -247,6 +330,9 @@ const nameWords = profile.name.split(' ').map((word) => [...word].map((ch) => ({
               <li>
                 <a href={e.url} target="_blank" rel="noopener">
                   <span class:list={['log__repo', 'mono', { 'log__repo--own': e.own }]}>{e.repo}</span>
+                  <span class:list={['log__kind', 'mono', { 'log__kind--release': e.kind === 'release' }]}>
+                    {e.kind === 'release' ? t.kindRelease : t.kindPr}
+                  </span>
                   <time class="mono" datetime={e.date}>
                     {logDate(e.date)}
                   </time>
