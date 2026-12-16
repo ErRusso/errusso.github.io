@@ -1,6 +1,15 @@
 {
   "repos": [
     {
+      "name": "folivox",
+      "description": "E-book reader with local AI voices, based on Foliate",
+      "url": "https://github.com/ErRusso/folivox",
+      "language": "JavaScript",
+      "stars": 0,
+      "pushedAt": "2026-12-16T00:00:00Z",
+      "license": "GPL-3.0"
+    },
+    {
       "name": "pipeduck",
       "description": "Automatic audio ducking for PipeWire with smooth return fades and microphone-triggered ducking",
       "url": "https://github.com/ErRusso/pipeduck",

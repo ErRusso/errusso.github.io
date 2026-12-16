@@ -595,6 +595,9 @@ html.own-bar::-webkit-scrollbar {
   margin: 48px auto 0;
 }
 .panel {
+  --fill: var(--orange);
+  --ink: var(--navy);
+  --shadow: var(--navy);
   --sub: #cdd6ff;
   position: relative;
   display: flex;
@@ -622,6 +625,7 @@ html.own-bar::-webkit-scrollbar {
   grid-column: 1 / -1;
 }
 .panel:nth-child(3n + 2) {
+  --shadow: var(--cobalt);
   --sub: var(--sky);
   background: linear-gradient(
     150deg,
@@ -635,6 +639,8 @@ html.own-bar::-webkit-scrollbar {
   );
 }
 .panel:nth-child(3n) {
+  --fill: var(--navy);
+  --ink: var(--white);
   --sub: var(--navy);
   background: linear-gradient(
     150deg,
@@ -676,12 +682,38 @@ html.own-bar::-webkit-scrollbar {
   background: var(--white);
   color: var(--navy);
 }
-/* the whole panel is the click target */
-.panel__link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+/* same hard shadow and press as .seework, plus a fill that sweeps in from the left */
+.panel__link {
+  background: linear-gradient(var(--fill), var(--fill)) left / 0 100% no-repeat var(--white);
+  box-shadow: 4px 4px 0 var(--shadow);
+  transition:
+    translate 0.25s var(--expo),
+    box-shadow 0.25s var(--expo),
+    background-size 0.45s var(--expo),
+    color 0.25s;
+}
+.panel__link span[aria-hidden] {
+  transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.panel__link:focus-visible {
+  background-size: 100% 100%;
+  color: var(--ink);
+  border-radius: 99px;
+}
+@media (hover: hover) {
+  .panel__link:hover {
+    translate: 2px 2px;
+    box-shadow: 2px 2px 0 var(--shadow);
+    background-size: 100% 100%;
+    color: var(--ink);
+  }
+  .panel__link:hover span[aria-hidden] {
+    translate: 5px 0;
+  }
+}
+.panel__link:active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 var(--shadow);
 }
 .panel__text {
   max-width: 560px;
@@ -847,19 +879,23 @@ text.curve__dot {
   transform-box: fill-box;
   transform-origin: center;
 }
-/* marmotta and libgs: one timeline number per scene (--t, 0 to 1) and every part reads its own state from it.
+/* folivox, marmotta and libgs: one timeline number per scene (--t, 0 to 1) and every part reads its own state from it.
    Without animation --t rests at 0.9, so the finished scene shows. */
 @property --t {
   syntax: '<number>';
   inherits: true;
   initial-value: 0.9;
 }
+.reader,
 .term,
 .render {
   animation: timeline 11s linear infinite;
 }
 .render {
   animation-duration: 6s;
+}
+.reader {
+  animation-duration: 10s;
 }
 @keyframes timeline {
   from {
@@ -869,6 +905,7 @@ text.curve__dot {
     --t: 1;
   }
 }
+.reader__body,
 .term__body,
 .render__body {
   opacity: clamp(0, calc((1 - var(--t)) * 20), 1);
@@ -881,6 +918,7 @@ text.curve__dot {
   opacity: var(--in);
   translate: 0 calc((1 - var(--in)) * 8px);
 }
+.reader,
 .term,
 .render {
   letter-spacing: 0;
@@ -999,6 +1037,59 @@ text.curve__dot {
 .render__ship {
   color: var(--cobalt);
   font-weight: 700;
+}
+/* the sentence that is read aloud carries the highlight */
+.reader__page {
+  font-family: var(--serif);
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.7;
+}
+.reader__page span {
+  --on: calc(clamp(0, calc((var(--t) - var(--s)) * 60), 1) * clamp(0, calc((var(--s) + 0.2 - var(--t)) * 60), 1));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 4px;
+  background: rgb(255 90 31 / calc(var(--on) * 0.35));
+}
+.reader__bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 2px solid var(--line);
+  font-size: 12px;
+}
+.reader__play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cobalt);
+}
+/* pause bars, since it is reading */
+.reader__play::after {
+  content: '';
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid var(--white);
+}
+.reader__skip {
+  width: 12px;
+  height: 12px;
+  background: var(--navy);
+  clip-path: polygon(0 0, 75% 50%, 75% 0, 100% 0, 100% 100%, 75% 100%, 75% 50%, 0 100%);
+}
+.reader__skip--back {
+  rotate: 180deg;
+}
+.reader__voice {
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--navy);
+  color: var(--white);
 }
 .loose {
   display: flex;
@@ -1551,6 +1642,7 @@ text.curve__dot {
     animation: none !important;
   }
   .meter i,
+  .reader,
   .term,
   .render,
   .curve.play .curve__line,
@@ -1563,6 +1655,8 @@ text.curve__dot {
     animation: none;
   }
   .window,
+  .panel__link,
+  .panel__link span[aria-hidden],
   .seework,
   .bar__nav::before,
   .bar__lang::before,

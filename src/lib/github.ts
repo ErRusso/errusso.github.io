@@ -134,12 +134,14 @@ async function readPulse(): Promise<Pulse> {
       }));
     sortRepos(repos);
 
-    // Latest commits, only from visible repos.
+    // Latest commits of mine, only from visible repos (a fork-based one also carries upstream authors).
     const commits: Commit[] = [];
     await Promise.all(
       repos.map(async (r) => {
         try {
-          const list = await gh<ApiCommit[]>(`/repos/${profile.github}/${r.name}/commits?per_page=3`);
+          const list = await gh<ApiCommit[]>(
+            `/repos/${profile.github}/${r.name}/commits?author=${profile.github}&per_page=3`,
+          );
           for (const c of list) {
             commits.push({
               repo: r.name,
