@@ -595,6 +595,9 @@ html.own-bar::-webkit-scrollbar {
   margin: 48px auto 0;
 }
 .panel {
+  --fill: var(--orange);
+  --ink: var(--navy);
+  --shadow: var(--navy);
   --sub: #cdd6ff;
   position: relative;
   display: flex;
@@ -622,6 +625,7 @@ html.own-bar::-webkit-scrollbar {
   grid-column: 1 / -1;
 }
 .panel:nth-child(3n + 2) {
+  --shadow: var(--cobalt);
   --sub: var(--sky);
   background: linear-gradient(
     150deg,
@@ -635,6 +639,8 @@ html.own-bar::-webkit-scrollbar {
   );
 }
 .panel:nth-child(3n) {
+  --fill: var(--navy);
+  --ink: var(--white);
   --sub: var(--navy);
   background: linear-gradient(
     150deg,
@@ -675,6 +681,39 @@ html.own-bar::-webkit-scrollbar {
   border-radius: 99px;
   background: var(--white);
   color: var(--navy);
+}
+/* same hard shadow and press as .seework, plus a fill that sweeps in from the left */
+.panel__link {
+  background: linear-gradient(var(--fill), var(--fill)) left / 0 100% no-repeat var(--white);
+  box-shadow: 4px 4px 0 var(--shadow);
+  transition:
+    translate 0.25s var(--expo),
+    box-shadow 0.25s var(--expo),
+    background-size 0.45s var(--expo),
+    color 0.25s;
+}
+.panel__link span[aria-hidden] {
+  transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.panel__link:focus-visible {
+  background-size: 100% 100%;
+  color: var(--ink);
+  border-radius: 99px;
+}
+@media (hover: hover) {
+  .panel__link:hover {
+    translate: 2px 2px;
+    box-shadow: 2px 2px 0 var(--shadow);
+    background-size: 100% 100%;
+    color: var(--ink);
+  }
+  .panel__link:hover span[aria-hidden] {
+    translate: 5px 0;
+  }
+}
+.panel__link:active {
+  translate: 4px 4px;
+  box-shadow: 0 0 0 var(--shadow);
 }
 .panel__text {
   max-width: 560px;
@@ -1616,6 +1655,8 @@ text.curve__dot {
     animation: none;
   }
   .window,
+  .panel__link,
+  .panel__link span[aria-hidden],
   .seework,
   .bar__nav::before,
   .bar__lang::before,
