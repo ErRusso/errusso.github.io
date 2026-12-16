@@ -31,7 +31,7 @@ export const hidden: string[] = [
 ];
 
 /** Repos shown first, in this order. Anything else visible follows, newest push first. */
-export const featured: string[] = ['pipeduck', 'pipeq'];
+export const featured: string[] = ['folivox', 'pipeduck', 'pipeq'];
 
 /** The "what I make" list in the About section. */
 export const capabilities = [
@@ -74,6 +74,10 @@ export const capabilities = [
  * description, so new repos still appear on their own.
  */
 export const blurbs: Record<string, Record<Lang, string>> = {
+  folivox: {
+    en: 'An e-book reader that reads aloud with local AI voices, built on Foliate.',
+    it: 'Un lettore di e-book che legge ad alta voce con voci AI locali, basato su Foliate.',
+  },
   pipeduck: {
     en: 'Automatic audio ducking for PipeWire: music steps back while someone speaks.',
     it: 'Ducking audio automatico per PipeWire: la musica si fa da parte mentre qualcuno parla.',

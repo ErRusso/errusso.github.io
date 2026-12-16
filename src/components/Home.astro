@@ -79,7 +79,13 @@ const cards = [
 ];
 
 // each known project gets its own drawing; new ones get the loose shapes
-const drawings: Record<string, string> = { pipeduck: 'mixer', pipeq: 'curve', marmotta: 'terminal', libgs: 'render' };
+const drawings: Record<string, string> = {
+  folivox: 'reader',
+  pipeduck: 'mixer',
+  pipeq: 'curve',
+  marmotta: 'terminal',
+  libgs: 'render',
+};
 const art = (name: string) => drawings[name] ?? 'parts';
 
 // the name, letter by letter, so each one can move on its own
@@ -197,6 +203,30 @@ const ctaLines = t.cta.map((line, li) =>
             </div>
             <p class="panel__text">{c.text}</p>
             <div class="art mono" aria-hidden="true">
+              {art(c.name) === 'reader' && (
+                <div class="window reader">
+                  <div class="reader__body">
+                    <p class="reader__page" lang="en">
+                      {[
+                        'Call me Ishmael.',
+                        'Some years ago, never mind how long precisely,',
+                        'having little or no money in my purse,',
+                        'I thought I would sail about a little',
+                        'and see the watery part of the world.',
+                      ].map((line, i) => (
+                        <span style={`--s:${i * 0.2}`}>{line} </span>
+                      ))}
+                    </p>
+                    <div class="reader__bar">
+                      <i class="reader__skip reader__skip--back" />
+                      <i class="reader__play" />
+                      <i class="reader__skip" />
+                      <span class="reader__voice">{t.readerVoice}</span>
+                      <span>1.00×</span>
+                    </div>
+                  </div>
+                </div>
+              )}
               {art(c.name) === 'mixer' && (
                 <div class="window mixer">
                   {t.mixer.map((label, row) => (
