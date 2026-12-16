@@ -676,13 +676,6 @@ html.own-bar::-webkit-scrollbar {
   background: var(--white);
   color: var(--navy);
 }
-/* the whole panel is the click target */
-.panel__link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
 .panel__text {
   max-width: 560px;
   font-size: 20px;
