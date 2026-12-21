@@ -535,6 +535,16 @@ const ctaLines = t.cta.map((line, li) =>
         </div>
       </footer>
     </section>
+
+    <!-- holidays: holiday.ts fills this in and shows it on a holiday -->
+    <div class="fest mono" hidden data-say={JSON.stringify(t.fest)}>
+      <p>
+        <span class="fest__hi"></span> <span class="fest__time" role="timer"></span>
+      </p>
+      <button class="fest__off" type="button" aria-label={t.fest.hide} title={t.fest.hide}>
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
   </main>
 
   <script>

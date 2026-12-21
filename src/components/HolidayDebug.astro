@@ -1,0 +1,90 @@
+---
+/**
+ * Dev only (`bun debug`): links to every holiday theme, the last seconds before New Year and any date and time.
+ * Base.astro renders it only when import.meta.env.DEV, so it never reaches the built site.
+ */
+import { t } from '../i18n';
+
+const holidays = Object.keys(t.en.fest.hi);
+const year = new Date().getFullYear();
+---
+
+<details class="hdebug mono" open>
+  <summary>Holiday debug</summary>
+  <ul>
+    {holidays.map((name) => (
+      <li>
+        <a href={`?holiday=${name}`}>{name}</a>
+      </li>
+    ))}
+    <li>
+      <a href={`?now=${year}-12-31T23:59:50`}>New Year in 10 s</a>
+    </li>
+    <li>
+      <a href={`?now=${year}-07-01T12:00:00`}>No holiday</a>
+    </li>
+    <li>
+      <a href="?">Today</a>
+    </li>
+  </ul>
+  <form method="get">
+    <label>
+      Date and time
+      <input type="datetime-local" name="now" step="1" required />
+    </label>
+    <button type="submit">Go</button>
+  </form>
+  <button type="button" data-unhide>
+    Show hidden themes again
+  </button>
+</details>
+
+<script is:inline>
+  document.querySelector('[data-unhide]')?.addEventListener('click', () => {
+    localStorage.removeItem('holiday-off');
+    location.reload();
+  });
+</script>
+
+<style>
+  .hdebug {
+    position: fixed;
+    top: 70px;
+    left: 8px;
+    z-index: 300;
+    max-width: 220px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--white);
+    box-shadow: 0 10px 30px rgba(18, 21, 58, 0.28);
+  }
+  .hdebug summary {
+    cursor: pointer;
+  }
+  .hdebug ul {
+    display: grid;
+    gap: 4px;
+    margin: 8px 0;
+  }
+  .hdebug a {
+    text-decoration: underline;
+  }
+  .hdebug form,
+  .hdebug label {
+    display: grid;
+    gap: 6px;
+  }
+  .hdebug input,
+  .hdebug button {
+    padding: 4px 6px;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .hdebug [data-unhide] {
+    margin-top: 8px;
+  }
+</style>

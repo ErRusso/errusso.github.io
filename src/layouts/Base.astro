@@ -7,6 +7,9 @@ import frauncesRoman from '@fontsource-variable/fraunces/files/fraunces-latin-fu
 import geistMono from '@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2?url';
 import { profile, locales, type Lang } from '../config';
 import { ogLocale, path } from '../i18n';
+import pickHoliday from '../scripts/holiday-pick.js?raw';
+import holidayClock from '../scripts/holiday-clock.js?raw';
+import HolidayDebug from '../components/HolidayDebug.astro';
 
 interface Props {
   title: string;
@@ -77,8 +80,11 @@ const jsonLd = {
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
+    {import.meta.env.DEV && <script is:inline set:html={holidayClock} />}
+    <script is:inline set:html={pickHoliday} />
   </head>
   <body>
     <slot />
+    {import.meta.env.DEV && <HolidayDebug />}
   </body>
 </html>
