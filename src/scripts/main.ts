@@ -1,5 +1,6 @@
-/** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows, the contact (lettering and copy button), the scrollbar and the language switch. No libraries. */
+/** Small behaviours: the menu marker, the name, the draggable notes, the toolbox rows, the contact (lettering and copy button), the holiday extras, the scrollbar and the language switch. No libraries. */
 import { drawTime, tune } from '../lib/eq';
+import { holiday } from './holiday';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => c.querySelector<T>(s);
 const $$ = <T extends HTMLElement = HTMLElement>(s: string, c: ParentNode = document) => [...c.querySelectorAll<T>(s)];
@@ -257,6 +258,9 @@ function init() {
     );
     page.signal.addEventListener('abort', () => clearTimeout(clear));
   }
+
+  /* ───────── holidays: the greeting and its hide button live in <main>, so they are wired again after a switch ───────── */
+  holiday(page.signal, reduce, lite);
 }
 
 /** Letters near the pointer get lighter and softer, then settle back. */

@@ -9,6 +9,7 @@ Static Astro + TypeScript with plain CSS and one small script. No runtime framew
 ## Develop and release
 
 - Work on a branch and open a pull request into `main`; never commit to `main` directly.
+- `bun debug` (or `npm run debug`) starts the dev server with a panel to try every holiday theme, the New Year countdown and any date (`?holiday=<name>`, `?now=<date and time>`).
 - `npm run verify` runs the code checks CI runs (format, lint, types, build).
 - `npm run lighthouse` audits `dist/` on mobile and desktop and needs Chrome or Chromium (`CHROME_PATH`). Every category must score 95 or more.
 - Merging into `main` publishes the site to GitHub Pages and creates a release. Raise `version` in `package.json` for a minor or major release.

@@ -56,6 +56,23 @@ const en = {
   igText: 'Say hi there too.',
   newTab: '(opens in a new tab)',
   backTop: 'Back to top ↑',
+  /** holiday greetings; holiday.ts puts the year in for {y} */
+  fest: {
+    hi: {
+      christmas: 'Merry Christmas',
+      newyear: 'Happy {y}',
+      easter: 'Happy Easter',
+      halloween: 'Happy Halloween',
+      valentine: 'Happy Valentine’s Day',
+      carnival: 'Happy Carnival',
+      republic: 'Happy Republic Day',
+      ferragosto: 'Happy Ferragosto',
+      birthday: 'It’s my birthday',
+    },
+    soon: '{y} in',
+    day: 'd',
+    hide: 'Hide the holiday theme',
+  },
 };
 
 const it: typeof en = {
@@ -105,6 +122,22 @@ const it: typeof en = {
   igText: 'Passa a salutare anche lì.',
   newTab: '(si apre in una nuova scheda)',
   backTop: 'Torna su ↑',
+  fest: {
+    hi: {
+      christmas: 'Buon Natale',
+      newyear: 'Buon {y}',
+      easter: 'Buona Pasqua',
+      halloween: 'Buon Halloween',
+      valentine: 'Buon San Valentino',
+      carnival: 'Buon Carnevale',
+      republic: 'Buona Festa della Repubblica',
+      ferragosto: 'Buon Ferragosto',
+      birthday: 'Oggi è il mio compleanno',
+    },
+    soon: '{y} tra',
+    day: 'g',
+    hide: 'Nascondi il tema delle feste',
+  },
 };
 
 export const t = { en, it };
