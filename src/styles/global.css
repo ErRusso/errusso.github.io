@@ -931,13 +931,14 @@ text.curve__dot {
   transform-box: fill-box;
   transform-origin: center;
 }
-/* folivox, marmotta and libgs: one timeline number per scene (--t, 0 to 1) and every part reads its own state from it.
+/* the trailer, folivox, marmotta and libgs: one timeline number per scene (--t, 0 to 1) and every part reads its own state from it.
    Without animation --t rests at 0.9, so the finished scene shows. */
 @property --t {
   syntax: '<number>';
   inherits: true;
   initial-value: 0.9;
 }
+.trailer,
 .reader,
 .term,
 .render {
@@ -1142,6 +1143,76 @@ text.curve__dot {
   border-radius: 99px;
   background: var(--navy);
   color: var(--white);
+}
+/* the trailer: the card is a page of the game. The word lands on the duck, and the duck gets long */
+.panel--trailer {
+  --fill: #c61e36;
+  --ink: #fff;
+  --shadow: #15130f;
+  --sub: #15130f;
+  --floor: 110px;
+  background: #9bd3da;
+  color: #15130f;
+}
+.panel--trailer > :not(.art) {
+  position: relative;
+  z-index: 1;
+}
+.panel--trailer h3 {
+  width: min(100%, 440px);
+}
+.panel--trailer h3 img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.panel--trailer .panel__text {
+  max-width: 500px;
+}
+.panel--trailer .art {
+  min-height: 360px;
+}
+.trailer {
+  position: absolute;
+  inset: 0;
+}
+.trailer img {
+  position: absolute;
+  height: auto;
+}
+.trailer .trailer__kingdom {
+  inset: 0 0 var(--floor);
+  width: 100%;
+  height: calc(100% - var(--floor));
+  object-fit: cover;
+  object-position: 68% 100%;
+}
+.trailer .trailer__ground {
+  bottom: 0;
+  width: 100%;
+  height: var(--floor);
+  border-top: 3px solid #15130f;
+  object-fit: cover;
+}
+.trailer__writer {
+  bottom: calc(var(--floor) - 24px);
+  left: 7%;
+  width: 170px;
+}
+.trailer__duck {
+  --long: calc(clamp(0, calc((var(--t) - 0.42) * 14), 1) * clamp(0, calc((1 - var(--t)) * 20), 1));
+  bottom: 24px;
+  left: 50%;
+  width: 180px;
+  transform: translateX(-50%) scaleX(calc(1 + var(--long) * 1.5));
+}
+.trailer__word {
+  --in: calc(clamp(0, calc((var(--t) - 0.25) * 12), 1) * clamp(0, calc((1 - var(--t)) * 20), 1));
+  bottom: 34px;
+  left: 50%;
+  width: 130px;
+  opacity: var(--in);
+  transform: translate(-50%, calc((1 - var(--in)) * -90px)) rotate(-4deg);
 }
 .loose {
   display: flex;
@@ -1671,6 +1742,23 @@ text.curve__dot {
   .panel__link {
     margin-left: 0;
   }
+  .panel--trailer {
+    --floor: 90px;
+  }
+  .panel--trailer .art {
+    min-height: 410px;
+  }
+  .trailer__writer {
+    left: 2%;
+    width: 120px;
+  }
+  .trailer__duck {
+    width: 110px;
+  }
+  .trailer__word {
+    bottom: 28px;
+    width: 100px;
+  }
   .hero {
     min-height: 0;
   }
@@ -1685,6 +1773,7 @@ text.curve__dot {
     animation: none !important;
   }
   .meter i,
+  .trailer,
   .reader,
   .term,
   .render,

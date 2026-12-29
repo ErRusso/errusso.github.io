@@ -33,6 +33,16 @@ export const hidden: string[] = [
 /** Repos shown first, in this order. Anything else visible follows, newest push first. */
 export const featured: string[] = ['folivox', 'pipeduck', 'pipeq'];
 
+/** My game. Its card comes first in the work section and opens the trailer. */
+export const game = {
+  name: 'Ghostwriter',
+  trailer: 'https://www.youtube.com/shorts/kRdZOPS-deo',
+  card: {
+    en: 'A funny, turn-based RPG inside a pop-up book, now in development. Steal words from signs, write them on the world and watch them come true.',
+    it: 'Un divertente RPG a turni dentro un libro pop-up, ora in sviluppo. Ruba le parole dai cartelli, scrivile sul mondo e guardale avverarsi.',
+  },
+};
+
 /** The "what I make" list in the About section. */
 export const capabilities = [
   {
