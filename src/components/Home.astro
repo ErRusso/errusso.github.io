@@ -1,9 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getPulse } from '../lib/github';
-import { profile, stack, capabilities, blurbs, contributions as contribConfig, type Lang } from '../config';
+import { profile, stack, capabilities, blurbs, game, contributions as contribConfig, type Lang } from '../config';
 import { t as copy, locale, path } from '../i18n';
 import { tune, seeded, BANDS } from '../lib/eq';
+import logo from '../assets/ghostwriter/logo.webp';
+import kingdom from '../assets/ghostwriter/kingdom.webp';
+import ground from '../assets/ghostwriter/ground.webp';
+import writer from '../assets/ghostwriter/writer.webp';
+import duck from '../assets/ghostwriter/duck.webp';
+import longEn from '../assets/ghostwriter/long-en.webp';
+import longIt from '../assets/ghostwriter/long-it.webp';
 
 interface Props {
   lang: Lang;
@@ -57,8 +64,15 @@ const commitKind = (m: string) => {
 };
 const shortSha = (url: string) => (url.split('/').pop() ?? '').slice(0, 7);
 
-// work cards: my own repos first, then the projects I contribute to
+// work cards: my game first, then my own repos, then the projects I contribute to
 const cards = [
+  {
+    name: game.name,
+    meta: [t.mine, t.videoGame],
+    text: game.card[lang],
+    foot: t.watchTrailer,
+    href: game.trailer,
+  },
   ...pulse.repos.map((r) => ({
     name: r.name,
     meta: [t.mine, r.language],
@@ -80,6 +94,7 @@ const cards = [
 
 // each known project gets its own drawing; new ones get the loose shapes
 const drawings: Record<string, string> = {
+  [game.name]: 'trailer',
   folivox: 'reader',
   pipeduck: 'mixer',
   pipeq: 'curve',
@@ -87,6 +102,15 @@ const drawings: Record<string, string> = {
   libgs: 'render',
 };
 const art = (name: string) => drawings[name] ?? 'parts';
+
+// the trailer card is a page of the game, from back to front
+const scene = [
+  { part: 'kingdom', img: kingdom },
+  { part: 'writer', img: writer },
+  { part: 'ground', img: ground },
+  { part: 'duck', img: duck },
+  { part: 'word', img: isIt ? longIt : longEn },
+];
 
 // the name, letter by letter, so each one can move on its own
 let letter = 0;
@@ -194,7 +218,13 @@ const ctaLines = t.cta.map((line, li) =>
         {cards.map((c) => (
           <li class:list={['panel', `panel--${art(c.name)}`]}>
             <div class="panel__top">
-              <h3>{c.name}</h3>
+              <h3>
+                {art(c.name) === 'trailer' ? (
+                  <img src={logo.src} width={logo.width} height={logo.height} alt={c.name} loading="lazy" />
+                ) : (
+                  c.name
+                )}
+              </h3>
               <p class="panel__tag mono">{c.meta.filter(Boolean).join(' · ')}</p>
               <a class="panel__link mono" href={c.href} target="_blank" rel="noopener">
                 {c.foot} <span aria-hidden="true">→</span>
@@ -203,6 +233,21 @@ const ctaLines = t.cta.map((line, li) =>
             </div>
             <p class="panel__text">{c.text}</p>
             <div class="art mono" aria-hidden="true">
+              {art(c.name) === 'trailer' && (
+                <div class="trailer">
+                  {scene.map(({ part, img }) => (
+                    <img
+                      class={`trailer__${part}`}
+                      src={img.src}
+                      width={img.width}
+                      height={img.height}
+                      alt=""
+                      loading="lazy"
+                      draggable="false"
+                    />
+                  ))}
+                </div>
+              )}
               {art(c.name) === 'reader' && (
                 <div class="window reader">
                   <div class="reader__body">
